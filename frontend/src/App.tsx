@@ -60,6 +60,7 @@ function Stream() {
 export default function App() {
   return (
     <BrowserRouter>
+      <p style={{ position: 'fixed', bottom: 0, left: 0, right: 0, margin: 0, padding: '4px 16px', background: '#0c1f3d', color: '#fff', zIndex: 10 }}>Synthetic data, simulation sandbox, not for real-world decisions</p>
       <nav>
         <NavLink to="/" end>Overview</NavLink>
         <NavLink to="/stream">Live stream</NavLink>
@@ -75,3 +76,4 @@ export default function App() {
     </BrowserRouter>
   )
 }
+
