@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { rows as mock, txId } from '../data'
 import { addMessage, type Row, type TxScored, type TxTruth } from './buffer'
 import { count, zero, type Counts } from './counters'
+import { flagged, pick, type Pinned } from './interesting'
 
 // PRETEND feed: the fraud flags are made up. Replace with the mock server (A9).
 function pretend(i: number): [TxTruth, TxScored] {
@@ -15,20 +16,25 @@ function pretend(i: number): [TxTruth, TxScored] {
 export default function LivePage() {
   const [demo, setDemo] = useState(true)
   const [rate, setRate] = useState(5)
-  const [view, setView] = useState<{ rows: Row[]; counts: Counts }>({ rows: [], counts: zero })
-  const state = useRef({ next: 0, due: 0, rows: [] as Row[], counts: zero })
+  const [focus, setFocus] = useState(false)
+  const [view, setView] = useState({ rows: [] as Row[], counts: zero as Counts, pinned: [] as Pinned[], now: 0 })
+  const state = useRef({ next: 0, due: 0, rows: [] as Row[], counts: zero, pinned: [] as Pinned[] })
   const paused = useRef(false)
 
   useEffect(() => {
     // Screen updates 4 times a second, however fast messages arrive.
     const timer = setInterval(() => {
       const s = state.current
+      const now = Date.now()
       for (s.due += rate / 4; s.due >= 1; s.due -= 1) {
         const [truth, scored] = pretend(s.next++)
         s.rows = addMessage(addMessage(s.rows, truth), scored)
         s.counts = count(s.counts, scored.band === 'alert', truth.is_fraud)
+        const row = { tx_id: truth.tx_id, truth, scored }
+        if (flagged(row, true)) s.pinned.push({ row, until: now + 3000 })
       }
-      if (!paused.current) setView({ rows: s.rows, counts: s.counts })
+      s.pinned = s.pinned.filter((p) => p.until > now).slice(-200)
+      if (!paused.current) setView({ rows: s.rows, counts: s.counts, pinned: [...s.pinned], now })
     }, 250)
     return () => clearInterval(timer)
   }, [rate])
@@ -61,12 +67,13 @@ export default function LivePage() {
       <dl className="stats">
         {stats.map(([label, value]) => (<div key={label}><dt>{label}</dt><dd>{value}</dd></div>))}
       </dl>
-      <h2>Latest 10 (hover to pause)</h2>
+      <h2>10 transactions (hover to pause)</h2>
+      <label><input type="checkbox" checked={focus} onChange={(e) => setFocus(e.target.checked)} /> Important first</label>
       <div className="scroll" onMouseEnter={() => (paused.current = true)} onMouseLeave={() => (paused.current = false)}>
         <table>
           <thead><tr><th>Transaction</th>{demo && <th>Truth</th>}<th>Score</th><th>Decision</th>{demo && <th>Result</th>}</tr></thead>
           <tbody>
-            {view.rows.map((r) => (
+            {(focus ? pick(view.rows, view.pinned, demo, view.now) : view.rows).map((r) => (
               <tr key={r.tx_id}>
                 <td>{r.tx_id}</td>
                 {demo && <td><span className={`badge ${r.truth?.is_fraud ? 'high' : ''}`}>{r.truth?.is_fraud ? 'FRAUD' : 'NORMAL'}</span></td>}
