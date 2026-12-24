@@ -17,6 +17,7 @@ export default function LivePage() {
   const [demo, setDemo] = useState(true)
   const [rate, setRate] = useState(5)
   const [focus, setFocus] = useState(false)
+  const [open, setOpen] = useState<Row | null>(null)
   const [view, setView] = useState({ rows: [] as Row[], counts: zero as Counts, pinned: [] as Pinned[], now: 0 })
   const state = useRef({ next: 0, due: 0, rows: [] as Row[], counts: zero, pinned: [] as Pinned[] })
   const paused = useRef(false)
@@ -53,6 +54,15 @@ export default function LivePage() {
   return (
     <>
       <h1>Live (pretend data)</h1>
+      {open && (
+        <dialog ref={(d) => { if (d && !d.open) d.showModal() }} onClose={() => setOpen(null)}>
+          <h2>{open.tx_id}</h2>
+          <p>Score: {open.scored?.score.toFixed(3) ?? 'in flight'}</p>
+          <p>Decision: {open.scored?.band ?? 'in flight'}</p>
+          {demo && <p>Pretend truth: {open.truth?.is_fraud ? 'FRAUD' : 'NORMAL'}</p>}
+          <form method="dialog"><button>Close</button></form>
+        </dialog>
+      )}
       {demo && <p className="truth-banner">SYNTHETIC GROUND TRUTH, EVALUATION ONLY</p>}
       <div className="filters">
         <select aria-label="Mode" value={demo ? 'demo' : 'analyst'} onChange={(e) => setDemo(e.target.value === 'demo')}>
@@ -75,7 +85,7 @@ export default function LivePage() {
           <tbody>
             {(focus ? pick(view.rows, view.pinned, demo, view.now) : view.rows).map((r) => (
               <tr key={r.tx_id}>
-                <td>{r.tx_id}</td>
+                <td><button className="link" onClick={() => setOpen(r)}>{r.tx_id}</button></td>
                 {demo && <td><span className={`badge ${r.truth?.is_fraud ? 'high' : ''}`}>{r.truth?.is_fraud ? 'FRAUD' : 'NORMAL'}</span></td>}
                 <td>{r.scored?.score.toFixed(3) ?? 'in flight'}</td>
                 <td>{r.scored?.band ?? 'in flight'}</td>
