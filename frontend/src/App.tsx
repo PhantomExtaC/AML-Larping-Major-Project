@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { BrowserRouter, NavLink, Route, Routes } from 'react-router-dom'
 import { rows, summary, type Decision } from './data'
 import DecisionTable from './DecisionTable'
+import Importance from './Importance'
 import { pushBounded } from './ringBuffer'
 
 const alerts = rows.filter((r) => r.decision === 'alert')
@@ -64,11 +65,13 @@ export default function App() {
         <NavLink to="/" end>Overview</NavLink>
         <NavLink to="/stream">Live stream</NavLink>
         <NavLink to="/alerts">Alerts</NavLink>
+        <NavLink to="/importance">Feature importance</NavLink>
       </nav>
       <main>
         <Routes>
           <Route path="/" element={<Overview />} />
           <Route path="/stream" element={<Stream />} />
+          <Route path="/importance" element={<Importance />} />
           <Route path="/alerts" element={<><h1>Alerts</h1><DecisionTable items={alerts} /></>} />
         </Routes>
       </main>
