@@ -1,3 +1,5 @@
+from backend.services.explainability.base import Explainer
+from backend.services.explainability.tree_explainer import TreeShapExplainer
 from backend.services.explainability.labels import feature_label
 import pytest
 import math
@@ -104,3 +106,15 @@ def test_every_feature_has_a_label(shap_service):
     ]
 
     assert missing == []
+
+
+def test_tree_explainer_shows_all_three_groups(shap_service, sample_feature_row):
+    explainer = TreeShapExplainer(shap_service)
+    explanation = explainer.explain(None, sample_feature_row)
+
+    assert isinstance(explainer, Explainer)
+    assert set(explanation.grouped_categorical) == {
+        "payment_format (ACH)",
+        "payment_currency (US Dollar)",
+        "receiving_currency (US Dollar)",
+    }
