@@ -8,6 +8,8 @@ from typing import List, Dict
 from backend.core.schemas import FeatureRow, ShapExplanation, FeatureContribution
 from backend.services.inference.xgboost_scorer import XGBoostScorer
 
+from backend.services.explainability.labels import feature_label
+
 class ShapService:
     DISCLAIMER = (
         "Contributions describe the model's behaviour in log-odds space; they are associations "
@@ -41,9 +43,8 @@ class ShapService:
         return labels
 
     def _get_display_name(self, feature_name: str) -> str:
-        if feature_name in self.labels:
-            return self.labels[feature_name]
-        return feature_name.replace("_", " ").title()
+        label = feature_label(feature_name, self.labels, self.contract)
+        return label or feature_name.replace("_", " ").title()
 
     def explain(self, row: FeatureRow, top_k: int = 10) -> ShapExplanation:
         return self.explain_batch([row], top_k=top_k)[0]

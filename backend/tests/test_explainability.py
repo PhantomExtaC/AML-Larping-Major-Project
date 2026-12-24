@@ -1,3 +1,4 @@
+from backend.services.explainability.labels import feature_label
 import pytest
 import math
 import time
@@ -94,3 +95,12 @@ def test_top_lists_have_the_right_sign(shap_service, sample_feature_row):
 
     assert all(c.shap_value > 0 for c in explanation.top_positive)
     assert all(c.shap_value < 0 for c in explanation.top_negative)
+
+
+def test_every_feature_has_a_label(shap_service):
+    missing = [
+        name for name in shap_service.feature_names
+        if feature_label(name, shap_service.labels, shap_service.contract) is None
+    ]
+
+    assert missing == []
