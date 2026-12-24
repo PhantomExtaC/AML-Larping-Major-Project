@@ -85,3 +85,9 @@ def test_shap_cache():
     assert cache.get(2) is None
     assert cache.get(1) == e1
     assert cache.get(3) == e3
+
+def test_top_lists_have_the_right_sign(shap_service, sample_feature_row):
+    explanation = shap_service.explain(sample_feature_row, top_k=200)
+
+    assert all(c.shap_value > 0 for c in explanation.top_positive)
+    assert all(c.shap_value < 0 for c in explanation.top_negative)

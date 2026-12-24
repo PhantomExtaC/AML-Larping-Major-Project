@@ -71,8 +71,8 @@ class ShapService:
                 grouped_view[f"{cat_col} ({active_val})"] = group_sum
                 
             sorted_indices = np.argsort(shap_vals)
-            top_negative_idx = sorted_indices[:top_k]
-            top_positive_idx = sorted_indices[-top_k:][::-1]
+            top_negative_idx = [j for j in sorted_indices if shap_vals[j] < 0][:top_k]
+            top_positive_idx = [j for j in sorted_indices[::-1] if shap_vals[j] > 0][:top_k]
             
             def build_contributions(indices: np.ndarray) -> List[FeatureContribution]:
                 out = []
