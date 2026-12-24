@@ -1,12 +1,11 @@
 import math
 import yaml
 import numpy as np
-import xgboost as xgb
 from pathlib import Path
 from typing import List, Dict
 
 from backend.core.schemas import FeatureRow, ShapExplanation, FeatureContribution
-from backend.services.inference.xgboost_scorer import XGBoostScorer
+from backend.services.inference.base import TabularScorer
 
 from backend.services.explainability.labels import feature_label
 
@@ -16,7 +15,7 @@ class ShapService:
         "in a synthetic dataset, not proof or causal explanations. Scores are uncalibrated."
     )
 
-    def __init__(self, scorer: XGBoostScorer):
+    def __init__(self, scorer: TabularScorer):
         self.scorer = scorer
         self.contract = scorer.contract
         self.feature_names = self.contract.feature_names
@@ -54,10 +53,9 @@ class ShapService:
             return []
             
         matrix = self.contract.to_matrix(rows)
-        dmatrix = xgb.DMatrix(matrix, feature_names=self.feature_names, missing=np.nan)
         
-        contribs = self.scorer.model.predict(dmatrix, pred_contribs=True)
-        scores = self.scorer.model.predict(dmatrix)
+        contribs = self.scorer.predict_contribs(matrix)
+        scores = self.scorer.score_rows(rows)
         
         explanations = []
         for i, row in enumerate(rows):

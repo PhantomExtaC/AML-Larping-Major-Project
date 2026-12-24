@@ -50,6 +50,10 @@ class XGBoostScorer:
         
         return self.model.predict(dmatrix, output_margin=True)
         
+    def predict_contribs(self, matrix: np.ndarray) -> np.ndarray:
+        dmatrix = xgb.DMatrix(matrix, feature_names=self.contract.feature_names, missing=np.nan)
+        return self.model.predict(dmatrix, pred_contribs=True)
+
     def get_average_latency_ms(self) -> float:
         if self.total_scored == 0:
             return 0.0

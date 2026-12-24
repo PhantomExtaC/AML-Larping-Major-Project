@@ -113,6 +113,7 @@ class ShapExplanation(BaseModel):
     top_negative: List[FeatureContribution]
     grouped_categorical: Dict[str, float]
     metadata: Dict[str, Any]
+    family: str = "tree_shap"
 
 class InvestigationReport(BaseModel):
     transaction: TransactionEvent
