@@ -1,3 +1,6 @@
+from backend.services.explainability.base import Explainer
+from backend.services.explainability.tree_explainer import TreeShapExplainer
+from backend.services.explainability.labels import feature_label
 import pytest
 import math
 import time
@@ -77,11 +80,41 @@ def test_shap_cache():
     
     e1, e2, e3 = make_mock(), make_mock(), make_mock()
     
-    cache.put(1, e1)
-    cache.put(2, e2)
-    assert cache.get(1) == e1
-    
-    cache.put(3, e3)
-    assert cache.get(2) is None
-    assert cache.get(1) == e1
-    assert cache.get(3) == e3
+    k1, k2, k3 = [(n, "model-a", "f4_v1") for n in (1, 2, 3)]
+    cache.put(k1, e1)
+    cache.put(k2, e2)
+    assert cache.get(k1) == e1
+
+    cache.put(k3, e3)
+    assert cache.get(k2) is None
+    assert cache.get(k1) == e1
+    assert cache.get(k3) == e3
+    assert cache.get((1, "model-b", "f4_v1")) is None
+
+
+def test_top_lists_have_the_right_sign(shap_service, sample_feature_row):
+    explanation = shap_service.explain(sample_feature_row, top_k=200)
+
+    assert all(c.shap_value > 0 for c in explanation.top_positive)
+    assert all(c.shap_value < 0 for c in explanation.top_negative)
+
+
+def test_every_feature_has_a_label(shap_service):
+    missing = [
+        name for name in shap_service.feature_names
+        if feature_label(name, shap_service.labels, shap_service.contract) is None
+    ]
+
+    assert missing == []
+
+
+def test_tree_explainer_shows_all_three_groups(shap_service, sample_feature_row):
+    explainer = TreeShapExplainer(shap_service)
+    explanation = explainer.explain(None, sample_feature_row)
+
+    assert isinstance(explainer, Explainer)
+    assert set(explanation.grouped_categorical) == {
+        "payment_format (ACH)",
+        "payment_currency (US Dollar)",
+        "receiving_currency (US Dollar)",
+    }

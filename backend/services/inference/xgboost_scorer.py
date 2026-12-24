@@ -16,6 +16,13 @@ class XGBoostScorer:
         self.total_scored = 0
         self.total_latency_ms = 0.0
 
+    def model_info(self) -> dict:
+        return {
+            "family": "xgboost",
+            "model_version": self.model_version,
+            "n_features": len(self.contract.feature_names),
+        }
+
     def score_rows(self, feature_rows: List[FeatureRow]) -> np.ndarray:
         if not feature_rows:
             return np.array([], dtype=np.float32)
@@ -43,6 +50,10 @@ class XGBoostScorer:
         
         return self.model.predict(dmatrix, output_margin=True)
         
+    def predict_contribs(self, matrix: np.ndarray) -> np.ndarray:
+        dmatrix = xgb.DMatrix(matrix, feature_names=self.contract.feature_names, missing=np.nan)
+        return self.model.predict(dmatrix, pred_contribs=True)
+
     def get_average_latency_ms(self) -> float:
         if self.total_scored == 0:
             return 0.0
