@@ -36,3 +36,13 @@ dialog h2 { margin-top: 0; }
 dialog::backdrop { background: rgb(12 31 61 / 0.45); }
 :focus-visible { outline: 3px solid #4c8ff0; outline-offset: 2px; }
 @media (max-width: 720px) { #root { display: block; } nav { flex-direction: row; flex-wrap: wrap; } nav::before { width: 100%; } main { padding: 16px; } }
+
+dialog { width: min(760px, 94vw); }
+.step { display: grid; grid-template-columns: 280px 1fr 56px; gap: 12px; align-items: center; padding: 3px 0; font-size: 13px; }
+.step b { text-align: right; font-variant-numeric: tabular-nums; }
+.track { position: relative; height: 14px; background: #eef1f6; }
+.track i { position: absolute; top: 0; bottom: 0; min-width: 1px; }
+.track .up { background: #c23b3b; }
+.track .down { background: #1456b8; }
+.note { color: var(--muted); font-size: 12px; }
+@media (max-width: 720px) { .step { grid-template-columns: 1fr 56px; } .track { grid-column: 1 / -1; order: 3; } }
