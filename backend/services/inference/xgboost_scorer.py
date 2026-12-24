@@ -16,6 +16,13 @@ class XGBoostScorer:
         self.total_scored = 0
         self.total_latency_ms = 0.0
 
+    def model_info(self) -> dict:
+        return {
+            "family": "xgboost",
+            "model_version": self.model_version,
+            "n_features": len(self.contract.feature_names),
+        }
+
     def score_rows(self, feature_rows: List[FeatureRow]) -> np.ndarray:
         if not feature_rows:
             return np.array([], dtype=np.float32)
