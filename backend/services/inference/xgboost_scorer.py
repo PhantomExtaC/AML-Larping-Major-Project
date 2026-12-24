@@ -16,10 +16,13 @@ class XGBoostScorer:
         self.total_scored = 0
         self.total_latency_ms = 0.0
 
+    feature_version = "f4_v1"
+
     def model_info(self) -> dict:
         return {
             "family": "xgboost",
             "model_version": self.model_version,
+            "feature_version": self.feature_version,
             "n_features": len(self.contract.feature_names),
         }
 
