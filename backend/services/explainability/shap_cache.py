@@ -1,21 +1,30 @@
 from collections import OrderedDict
-from typing import Optional
+from threading import Lock
+from typing import Optional, Tuple
+
 from backend.core.schemas import ShapExplanation
 
+Key = Tuple[int, str, str]  # transaction id, model version, feature version
+
+
 class ShapCache:
-    """Thread-safe LRU Cache for SHAP explanations to prevent expensive re-computation on dashboard reloads."""
+    """Thread-safe LRU cache for SHAP explanations."""
+
     def __init__(self, maxsize: int = 1000):
-        self.cache: OrderedDict[int, ShapExplanation] = OrderedDict()
+        self.cache: OrderedDict[Key, ShapExplanation] = OrderedDict()
         self.maxsize = maxsize
+        self.lock = Lock()
 
-    def get(self, transaction_id: int) -> Optional[ShapExplanation]:
-        if transaction_id in self.cache:
-            self.cache.move_to_end(transaction_id)
-            return self.cache[transaction_id]
-        return None
+    def get(self, key: Key) -> Optional[ShapExplanation]:
+        with self.lock:
+            if key not in self.cache:
+                return None
+            self.cache.move_to_end(key)
+            return self.cache[key]
 
-    def put(self, transaction_id: int, explanation: ShapExplanation) -> None:
-        self.cache[transaction_id] = explanation
-        self.cache.move_to_end(transaction_id)
-        if len(self.cache) > self.maxsize:
-            self.cache.popitem(last=False)
+    def put(self, key: Key, explanation: ShapExplanation) -> None:
+        with self.lock:
+            self.cache[key] = explanation
+            self.cache.move_to_end(key)
+            if len(self.cache) > self.maxsize:
+                self.cache.popitem(last=False)
