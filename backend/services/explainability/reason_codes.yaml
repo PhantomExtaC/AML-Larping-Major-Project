@@ -1,0 +1,19 @@
+# Wording describes what influenced the score. It never claims wrongdoing.
+PAIR_HISTORY:
+  text: History between these two accounts
+  features: [sender_receiver_prior_tx_count]
+PAYMENT_METHOD:
+  text: Payment method used
+  features: [payment_format__ach, payment_format__bitcoin, payment_format__cash, payment_format__cheque,
+             payment_format__credit_card, payment_format__wire, payment_format__reinvestment]
+ACCOUNT_AGE:
+  text: How long the account has been seen
+  features: [sender_observed_age_hours, receiver_observed_age_hours]
+COUNTERPARTIES:
+  text: Number of different counterparties
+  features: [sender_unique_receivers_24h, receiver_unique_senders_24h,
+             sender_unique_receivers_1h, receiver_unique_senders_1h]
+AMOUNT_PATTERN:
+  text: Amount compared with recent activity
+  features: [sender_amount_mean_24h, sender_amount_ratio_to_mean_24h, sender_amount_zscore_24h,
+             amount_paid_log, amount_received_log]
