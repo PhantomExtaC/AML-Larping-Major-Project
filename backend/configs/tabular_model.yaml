@@ -1,2 +1,1 @@
-family: xgboost
 active_model: baseline/xgboost_f4_v1

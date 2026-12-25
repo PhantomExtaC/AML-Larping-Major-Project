@@ -1,0 +1,13 @@
+{
+  "model_name": "lightgbm_f4_v2",
+  "version": "2",
+  "family": "tabular",
+  "feature_version": "f4_v1",
+  "framework_version": "lightgbm 4.7.0",
+  "validation_metrics": {
+    "pr_auc": 0.5027786607574299,
+    "roc_auc": 0.982810245659596,
+    "positives": 760,
+    "rows": 761646
+  }
+}
