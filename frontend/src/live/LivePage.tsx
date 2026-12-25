@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { rows as mock, txId } from '../data'
 import { addMessage, type Row, type TxScored, type TxTruth } from './buffer'
 import { count, zero, type Counts } from './counters'
+import FrameMeter from './FrameMeter'
 import { flagged, pick, type Pinned } from './interesting'
 
 // PRETEND feed: the fraud flags are made up. Replace with the mock server (A9).
@@ -21,6 +22,16 @@ export default function LivePage() {
   const [view, setView] = useState({ rows: [] as Row[], counts: zero as Counts, pinned: [] as Pinned[], now: 0 })
   const state = useRef({ next: 0, due: 0, rows: [] as Row[], counts: zero, pinned: [] as Pinned[] })
   const paused = useRef(false)
+  const [file] = useState(() => new URLSearchParams(window.location.search).get('replay'))
+  const feed = useRef<ReturnType<typeof pretend>[] | null>(file ? [] : null)
+
+  useEffect(() => {
+    if (!file) return
+    fetch(file)
+      .then((r) => r.text())
+      .then((text) => { feed.current = text.trim().split('\n').map((line) => JSON.parse(line)) })
+      .catch(() => alert('Could not load the replay file'))
+  }, [file])
 
   useEffect(() => {
     // Screen updates 4 times a second, however fast messages arrive.
@@ -28,7 +39,10 @@ export default function LivePage() {
       const s = state.current
       const now = Date.now()
       for (s.due += rate / 4; s.due >= 1; s.due -= 1) {
-        const [truth, scored] = pretend(s.next++)
+        const item = feed.current ? feed.current[s.next] : pretend(s.next)
+        if (!item) { s.due = 0; break }
+        s.next++
+        const [truth, scored] = item
         s.rows = addMessage(addMessage(s.rows, truth), scored)
         s.counts = count(s.counts, scored.band === 'alert', truth.is_fraud)
         const row = { tx_id: truth.tx_id, truth, scored }
@@ -72,8 +86,10 @@ export default function LivePage() {
         <select aria-label="Speed" value={rate} onChange={(e) => setRate(Number(e.target.value))}>
           <option value={5}>Readable: 5 per second</option>
           <option value={50}>Demo: 50 per second</option>
+          <option value={2000}>Stress: 2000 per second</option>
         </select>
       </div>
+      <FrameMeter />
       <dl className="stats">
         {stats.map(([label, value]) => (<div key={label}><dt>{label}</dt><dd>{value}</dd></div>))}
       </dl>
