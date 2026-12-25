@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { useEffect, useState } from 'react'
 import { BrowserRouter, NavLink, Route, Routes } from 'react-router-dom'
 import { rows, summary, type Decision } from './data'
@@ -5,13 +6,15 @@ import DecisionTable from './DecisionTable'
 import Generator from './pages/Generator/Generator'
 import Evaluation from './Evaluation'
 import CasesPage from './cases/CasesPage'
-import CaseGraph from './graph/CaseGraph'
 import Models from './Models'
 import LivePage from './live/LivePage'
 import Importance from './Importance'
 import { pushBounded } from './ringBuffer'
 
 const alerts = rows.filter((r) => r.decision === 'alert')
+
+// The graph library is large, so it is downloaded only when the page opens.
+const CaseGraph = lazy(() => import('./graph/CaseGraph'))
 
 function Overview() {
   const cards = [
@@ -87,7 +90,7 @@ export default function App() {
           <Route path="/importance" element={<Importance />} />
           <Route path="/live" element={<LivePage />} />
           <Route path="/models" element={<Models />} />
-          <Route path="/graph" element={<CaseGraph />} />
+          <Route path="/graph" element={<Suspense fallback={<p>Loading graph...</p>}><CaseGraph /></Suspense>} />
           <Route path="/cases" element={<CasesPage />} />
           <Route path="/evaluation" element={<Evaluation />} />
           <Route path="/generator" element={<Generator />} />
