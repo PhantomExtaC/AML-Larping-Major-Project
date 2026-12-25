@@ -1,0 +1,11 @@
+{
+  "pr_auc": 0.5027786607574299,
+  "roc_auc": 0.982810245659596,
+  "positives": 760,
+  "rows": 761646,
+  "positive_rate": 0.0009978388910333671,
+  "model": "lightgbm_f4_v2",
+  "best_iteration": 536,
+  "scale_pos_weight": 1.0,
+  "feature_count": 132
+}
