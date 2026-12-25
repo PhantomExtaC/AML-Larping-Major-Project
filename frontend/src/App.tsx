@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { BrowserRouter, NavLink, Route, Routes } from 'react-router-dom'
 import { rows, summary, type Decision } from './data'
 import DecisionTable from './DecisionTable'
+import Models from './Models'
 import LivePage from './live/LivePage'
 import Importance from './Importance'
 import { pushBounded } from './ringBuffer'
@@ -68,6 +69,7 @@ export default function App() {
         <NavLink to="/stream">Live stream</NavLink>
         <NavLink to="/live">Live demo</NavLink>
         <NavLink to="/alerts">Alerts</NavLink>
+        <NavLink to="/models">Models</NavLink>
         <NavLink to="/importance">Feature importance</NavLink>
       </nav>
       <main>
@@ -76,6 +78,7 @@ export default function App() {
           <Route path="/stream" element={<Stream />} />
           <Route path="/importance" element={<Importance />} />
           <Route path="/live" element={<LivePage />} />
+          <Route path="/models" element={<Models />} />
           <Route path="/alerts" element={<><h1>Alerts</h1><DecisionTable items={alerts} /></>} />
         </Routes>
       </main>
