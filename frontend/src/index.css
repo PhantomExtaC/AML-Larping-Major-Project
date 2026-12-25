@@ -50,3 +50,7 @@ dialog { width: min(760px, 94vw); }
 .truth-banner { padding: 8px 16px; border: 2px solid #c23b3b; color: #a41d1d; font-weight: 650; }
 
 .graph { height: 440px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+
+.evidence { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; padding: 16px 20px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+.evidence .step { grid-template-columns: 220px 1fr 56px; }
+@media (max-width: 1100px) { .evidence { grid-template-columns: 1fr; } }
