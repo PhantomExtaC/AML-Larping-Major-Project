@@ -9,6 +9,7 @@ def test_default_scorer_follows_protocol():
 
     assert isinstance(scorer, TabularScorer)
     assert scorer.model_info()["family"] == "xgboost"
+    assert scorer.model_info()["feature_version"] == "f4_v1"
     assert scorer.model_version.startswith("xgboost_f4_v1-")
 
 

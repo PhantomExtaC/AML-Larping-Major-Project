@@ -1,0 +1,13 @@
+{
+  "model_name": "xgboost_f4_v1",
+  "version": "1",
+  "family": "tabular",
+  "feature_version": "f4_v1",
+  "framework_version": "xgboost 3.4.1",
+  "validation_metrics": {
+    "pr_auc": 0.42039259413496793,
+    "roc_auc": 0.9804711226884115,
+    "positives": 760,
+    "rows": 761646
+  }
+}

@@ -1,12 +1,13 @@
 import math
 import yaml
 import numpy as np
-import xgboost as xgb
 from pathlib import Path
 from typing import List, Dict
 
 from backend.core.schemas import FeatureRow, ShapExplanation, FeatureContribution
-from backend.services.inference.xgboost_scorer import XGBoostScorer
+from backend.services.inference.base import TabularScorer
+
+from backend.services.explainability.labels import feature_label
 
 class ShapService:
     DISCLAIMER = (
@@ -14,7 +15,7 @@ class ShapService:
         "in a synthetic dataset, not proof or causal explanations. Scores are uncalibrated."
     )
 
-    def __init__(self, scorer: XGBoostScorer):
+    def __init__(self, scorer: TabularScorer):
         self.scorer = scorer
         self.contract = scorer.contract
         self.feature_names = self.contract.feature_names
@@ -41,9 +42,8 @@ class ShapService:
         return labels
 
     def _get_display_name(self, feature_name: str) -> str:
-        if feature_name in self.labels:
-            return self.labels[feature_name]
-        return feature_name.replace("_", " ").title()
+        label = feature_label(feature_name, self.labels, self.contract)
+        return label or feature_name.replace("_", " ").title()
 
     def explain(self, row: FeatureRow, top_k: int = 10) -> ShapExplanation:
         return self.explain_batch([row], top_k=top_k)[0]
@@ -53,10 +53,9 @@ class ShapService:
             return []
             
         matrix = self.contract.to_matrix(rows)
-        dmatrix = xgb.DMatrix(matrix, feature_names=self.feature_names, missing=np.nan)
         
-        contribs = self.scorer.model.predict(dmatrix, pred_contribs=True)
-        scores = self.scorer.model.predict(dmatrix)
+        contribs = self.scorer.predict_contribs(matrix)
+        scores = self.scorer.score_rows(rows)
         
         explanations = []
         for i, row in enumerate(rows):
@@ -71,8 +70,8 @@ class ShapService:
                 grouped_view[f"{cat_col} ({active_val})"] = group_sum
                 
             sorted_indices = np.argsort(shap_vals)
-            top_negative_idx = sorted_indices[:top_k]
-            top_positive_idx = sorted_indices[-top_k:][::-1]
+            top_negative_idx = [j for j in sorted_indices if shap_vals[j] < 0][:top_k]
+            top_positive_idx = [j for j in sorted_indices[::-1] if shap_vals[j] > 0][:top_k]
             
             def build_contributions(indices: np.ndarray) -> List[FeatureContribution]:
                 out = []

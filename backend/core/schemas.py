@@ -113,12 +113,20 @@ class ShapExplanation(BaseModel):
     top_negative: List[FeatureContribution]
     grouped_categorical: Dict[str, float]
     metadata: Dict[str, Any]
+    family: str = "tree_shap"
 
 class InvestigationReport(BaseModel):
     transaction: TransactionEvent
     decision: DecisionRecord
-    investigation: InvestigationResult
+    investigation: Optional[InvestigationResult] = None
     explanation: ShapExplanation
+    xgboost_score: Optional[float] = None
+    graph_score: Optional[float] = None
+    rule_hits: List[str] = []
+    narrative: str = ""
+    limitations: List[str] = []
+    versions: Dict[str, str] = {}
+    created_at: str = ""
 
 class SimulationStatus(BaseModel):
     active: bool

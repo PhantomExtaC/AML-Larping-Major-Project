@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 
 import yaml
@@ -12,7 +13,12 @@ DEFAULT_CONFIG = BASE_DIR / "backend/configs/tabular_model.yaml"
 
 
 def _load_xgboost(model_dir: Path, contract: FeatureContract) -> TabularScorer:
-    return XGBoostScorer(load_xgboost_model(model_dir / "model.json", contract), contract)
+    scorer = XGBoostScorer(load_xgboost_model(model_dir / "model.json", contract), contract)
+    manifest = model_dir / "manifest.json"
+    if manifest.exists():
+        data = json.loads(manifest.read_text(encoding="utf-8"))
+        scorer.feature_version = data.get("feature_version", scorer.feature_version)
+    return scorer
 
 
 FAMILIES = {"xgboost": _load_xgboost}
