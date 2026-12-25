@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { rows as mock, txId } from '../data'
 import { addMessage, type Row, type TxScored, type TxTruth } from './buffer'
-import { count, zero, type Counts } from './counters'
+import { zero, type Counts } from './counters'
+import { useDemo } from '../state/mode'
 import FrameMeter from './FrameMeter'
 import { flagged, pick, type Pinned } from './interesting'
 
@@ -15,12 +16,21 @@ function pretend(i: number): [TxTruth, TxScored] {
 }
 
 export default function LivePage() {
-  const [demo, setDemo] = useState(true)
+  const [demo, setDemo] = useDemo()
+  const worker = useRef<Worker | null>(null)
+  const [counts, setCounts] = useState<Counts>(zero)
+
+  useEffect(() => {
+    const w = new Worker(new URL('../workers/metrics.ts', import.meta.url), { type: 'module' })
+    w.onmessage = (e: MessageEvent<Counts>) => setCounts(e.data)
+    worker.current = w
+    return () => w.terminate()
+  }, [])
   const [rate, setRate] = useState(5)
   const [focus, setFocus] = useState(false)
   const [open, setOpen] = useState<Row | null>(null)
-  const [view, setView] = useState({ rows: [] as Row[], counts: zero as Counts, pinned: [] as Pinned[], now: 0 })
-  const state = useRef({ next: 0, due: 0, rows: [] as Row[], counts: zero, pinned: [] as Pinned[] })
+  const [view, setView] = useState({ rows: [] as Row[], pinned: [] as Pinned[], now: 0 })
+  const state = useRef({ next: 0, due: 0, rows: [] as Row[], pinned: [] as Pinned[] })
   const paused = useRef(false)
   const [file] = useState(() => new URLSearchParams(window.location.search).get('replay'))
   const feed = useRef<ReturnType<typeof pretend>[] | null>(file ? [] : null)
@@ -38,23 +48,25 @@ export default function LivePage() {
     const timer = setInterval(() => {
       const s = state.current
       const now = Date.now()
+      const batch: [boolean, boolean][] = []
       for (s.due += rate / 4; s.due >= 1; s.due -= 1) {
         const item = feed.current ? feed.current[s.next] : pretend(s.next)
         if (!item) { s.due = 0; break }
         s.next++
         const [truth, scored] = item
         s.rows = addMessage(addMessage(s.rows, truth), scored)
-        s.counts = count(s.counts, scored.band === 'alert', truth.is_fraud)
+        batch.push([scored.band === 'alert', truth.is_fraud])
         const row = { tx_id: truth.tx_id, truth, scored }
         if (flagged(row, true)) s.pinned.push({ row, until: now + 3000 })
       }
+      worker.current?.postMessage(batch)
       s.pinned = s.pinned.filter((p) => p.until > now).slice(-200)
-      if (!paused.current) setView({ rows: s.rows, counts: s.counts, pinned: [...s.pinned], now })
+      if (!paused.current) setView({ rows: s.rows, pinned: [...s.pinned], now })
     }, 250)
     return () => clearInterval(timer)
   }, [rate])
 
-  const c = view.counts
+  const c = counts
   const stats = demo
     ? [['Processed', c.processed], ['Fraud', c.fraud], ['Alerts', c.alerts], ['Caught (TP)', c.tp], ['False (FP)', c.fp], ['Missed (FN)', c.fn]]
     : [['Processed', c.processed], ['Alerts', c.alerts]]

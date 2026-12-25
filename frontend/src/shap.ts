@@ -6,6 +6,7 @@ export type Explanation = {
   top_negative: Contribution[]
   grouped_categorical: Record<string, number>
   metadata: { disclaimer: string }
+  reason_codes?: { code: string; text: string }[]
 }
 export type Step = { label: string; change: number; start: number; end: number }
 
