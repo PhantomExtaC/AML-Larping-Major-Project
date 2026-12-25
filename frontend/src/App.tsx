@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { BrowserRouter, NavLink, Route, Routes } from 'react-router-dom'
 import { rows, summary, type Decision } from './data'
 import DecisionTable from './DecisionTable'
+import Generator from './pages/Generator/Generator'
 import Evaluation from './Evaluation'
 import CasesPage from './cases/CasesPage'
 import CaseGraph from './graph/CaseGraph'
@@ -72,6 +73,7 @@ export default function App() {
         <NavLink to="/stream">Live stream</NavLink>
         <NavLink to="/live">Live demo</NavLink>
         <NavLink to="/alerts">Alerts</NavLink>
+        <NavLink to="/generator">Generator</NavLink>
         <NavLink to="/evaluation">Evaluation</NavLink>
         <NavLink to="/cases">Flagged cases</NavLink>
         <NavLink to="/graph">Case graph</NavLink>
@@ -88,6 +90,7 @@ export default function App() {
           <Route path="/graph" element={<CaseGraph />} />
           <Route path="/cases" element={<CasesPage />} />
           <Route path="/evaluation" element={<Evaluation />} />
+          <Route path="/generator" element={<Generator />} />
           <Route path="/alerts" element={<><h1>Alerts</h1><DecisionTable items={alerts} /></>} />
         </Routes>
       </main>
