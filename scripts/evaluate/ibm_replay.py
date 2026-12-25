@@ -12,8 +12,7 @@ from backend.core.config import get_settings
 from backend.services.features.feature_contract import FeatureContract
 from backend.services.features.online_feature_engine import OnlineFeatureEngine, group_by_timestamp
 from backend.services.features.snapshot import load_snapshot
-from backend.services.inference.model_loader import load_xgboost_model
-from backend.services.inference.xgboost_scorer import XGBoostScorer
+from backend.services.inference.registry import load_tabular_scorer
 from backend.services.inference.risk_policy import RiskPolicy
 from backend.core.schemas import TransactionEvent
 
@@ -43,8 +42,7 @@ def run_replay(args):
         print(f"Loading snapshot from {args.warm_start}...")
         engine = load_snapshot(Path(args.warm_start))
         
-    model = load_xgboost_model(contract=contract)
-    scorer = XGBoostScorer(model, contract)
+    scorer = load_tabular_scorer(contract=contract)
     
     assert settings.risk_policy is not None, "Risk policy config is missing"
     policy = RiskPolicy(settings.risk_policy)
