@@ -1,4 +1,4 @@
-import data from './mock/importance.json'
+﻿import data from './mock/importance.json'
 
 export default function Importance() {
   const max = data.items[0].value
@@ -6,14 +6,15 @@ export default function Importance() {
     <>
       <h1>Feature importance</h1>
       <p>Average effect on the score (log-odds) across a validation sample. Top 15 features.</p>
-      {data.items.map((i) => (
+      <div className="card">{data.items.map((i) => (
         <div className="step" key={i.label}>
           <span>{i.label}</span>
           <div className="track"><i className="down" style={{ width: `${(i.value / max) * 100}%` }} /></div>
           <b>{i.value.toFixed(2)}</b>
         </div>
       ))}
-      <p className="note">{data.disclaimer}</p>
+      </div><p className="note">{data.disclaimer}</p>
     </>
   )
 }
+

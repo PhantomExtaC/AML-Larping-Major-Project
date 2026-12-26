@@ -1,7 +1,8 @@
+﻿import ThemeToggle from './ThemeToggle'
 import { lazy, Suspense } from 'react'
 import { useEffect, useState } from 'react'
 import { BrowserRouter, NavLink, Route, Routes } from 'react-router-dom'
-import { rows, summary, type Decision } from './data'
+import { rows, summary, txId, type Decision } from './data'
 import DecisionTable from './DecisionTable'
 import Generator from './pages/Generator/Generator'
 import Evaluation from './Evaluation'
@@ -18,7 +19,7 @@ const CaseGraph = lazy(() => import('./graph/CaseGraph'))
 
 function Overview() {
   const cards = [
-    ['Processed', summary.processed],
+    ['Processed', summary.processed.toLocaleString('en-GB')],
     ['Alerts', summary.alerts],
     ['Escalations', summary.escalations],
     ['Mean latency', `${summary.meanLatency.toFixed(1)} ms`],
@@ -27,19 +28,37 @@ function Overview() {
   return (
     <>
       <h1>Overview</h1>
+      <p className="sub">Transaction monitoring and risk activity from a saved replay of synthetic data.</p>
       <dl className="stats">
-        {cards.map(([label, value]) => (
-          <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
-        ))}
+        {cards.map(([label, value]) => (<div key={label}><dt>{label}</dt><dd>{value}</dd></div>))}
       </dl>
-      <h2>Risk bands</h2>
-      {Object.entries(summary.bands).map(([band, count]) => (
-        <div className="bar" key={band}>
-          <span>{band}</span>
-          <meter value={count} max={summary.processed} />
-          <span>{count}</span>
-        </div>
-      ))}
+      <div className="split">
+        <section className="card">
+          <h2>Recent alerts</h2>
+          <table>
+            <thead><tr><th>Transaction</th><th>Score</th><th>Risk</th></tr></thead>
+            <tbody>
+              {alerts.slice(-6).reverse().map((r) => (
+                <tr key={r.transaction_id}>
+                  <td>{txId(r.transaction_id)}</td><td>{r.risk_score.toFixed(3)}</td>
+                  <td><span className={`badge ${r.risk_band}`}>{r.risk_band}</span></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p><NavLink to="/alerts">View all alerts</NavLink> · <NavLink to="/cases">Open flagged cases</NavLink></p>
+        </section>
+        <section className="card">
+          <h2>Risk distribution</h2>
+          {Object.entries(summary.bands).map(([band, n]) => (
+            <div className={`risk ${band}`} key={band}>
+              <span>{band}</span>
+              <div className="meter"><i style={{ width: `${(n / summary.processed) * 100}%` }} /></div>
+              <b>{n.toLocaleString('en-GB')} · {((n / summary.processed) * 100).toFixed(1)}%</b>
+            </div>
+          ))}
+        </section>
+      </div>
     </>
   )
 }
@@ -60,7 +79,7 @@ function Stream() {
 
   return (
     <>
-      <h1>Live stream (mock)</h1>
+      <h1>Live stream <span className="chip">Mock data</span></h1>
       <button onClick={() => setPaused(!paused)}>{paused ? 'Resume' : 'Pause'}</button>
       <DecisionTable items={feed.items} />
     </>
@@ -70,18 +89,29 @@ function Stream() {
 export default function App() {
   return (
     <BrowserRouter>
-      <p style={{ position: 'fixed', bottom: 0, left: 0, right: 0, margin: 0, padding: '4px 16px', background: '#0c1f3d', color: '#fff', zIndex: 10 }}>Synthetic data, simulation sandbox, not for real-world decisions</p>
+      <p className="disclaimer">Synthetic data, simulation sandbox, not for real-world decisions</p>
       <nav>
-        <NavLink to="/" end>Overview</NavLink>
-        <NavLink to="/stream">Live stream</NavLink>
-        <NavLink to="/live">Live demo</NavLink>
-        <NavLink to="/alerts">Alerts</NavLink>
-        <NavLink to="/generator">Generator</NavLink>
-        <NavLink to="/evaluation">Evaluation</NavLink>
-        <NavLink to="/cases">Flagged cases</NavLink>
-        <NavLink to="/graph">Case graph</NavLink>
-        <NavLink to="/models">Models</NavLink>
-        <NavLink to="/importance">Feature importance</NavLink>
+        <div className="brand">AML Monitoring</div>
+        <input type="checkbox" id="menu" />
+        <label className="menu" htmlFor="menu">☰ Menu</label>
+        <div className="links">
+          <h4>Overview</h4>
+          <NavLink to="/" end>Overview</NavLink>
+          <h4>Monitoring</h4>
+          <NavLink to="/stream">Live stream</NavLink>
+          <NavLink to="/live">Live demo</NavLink>
+          <NavLink to="/alerts">Alerts</NavLink>
+          <h4>Investigation</h4>
+          <NavLink to="/cases">Flagged cases</NavLink>
+          <NavLink to="/graph">Case graph</NavLink>
+          <h4>Intelligence</h4>
+          <NavLink to="/evaluation">Evaluation</NavLink>
+          <NavLink to="/models">Models</NavLink>
+          <NavLink to="/importance">Feature importance</NavLink>
+          <h4>Tools</h4>
+          <NavLink to="/generator">Generator</NavLink>
+        </div>
+        <ThemeToggle />
       </nav>
       <main>
         <Routes>
@@ -100,4 +130,7 @@ export default function App() {
     </BrowserRouter>
   )
 }
+
+
+
 

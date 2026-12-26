@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+﻿import { useEffect, useRef, useState } from 'react'
 import { rows as mock, txId } from '../data'
 import { addMessage, type Row, type TxScored, type TxTruth } from './buffer'
 import { zero, type Counts } from './counters'
@@ -79,7 +79,7 @@ export default function LivePage() {
 
   return (
     <>
-      <h1>Live (pretend data)</h1>
+      <h1>Live demo <span className="chip">Pretend data</span></h1>
       {open && (
         <dialog ref={(d) => { if (d && !d.open) d.showModal() }} onClose={() => setOpen(null)}>
           <h2>{open.tx_id}</h2>
@@ -126,3 +126,5 @@ export default function LivePage() {
     </>
   )
 }
+
+

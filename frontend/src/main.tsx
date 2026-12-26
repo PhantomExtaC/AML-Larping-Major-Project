@@ -9,3 +9,5 @@ createRoot(document.getElementById('root')!).render(
   </StrictMode>,
 )
 import '@fontsource-variable/inter'
+import '@fontsource-variable/space-grotesk'
+import '@fontsource-variable/space-grotesk'
