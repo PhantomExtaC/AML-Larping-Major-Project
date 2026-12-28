@@ -1,8 +1,10 @@
-import yaml
-from pathlib import Path
 from functools import lru_cache
+from pathlib import Path
+
+import yaml
+from pydantic import BaseModel, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
-from pydantic import Field, BaseModel
+
 
 class PathsConfig(BaseModel):
     raw_data: str = "data/raw/ibm_aml/hi_small"
@@ -12,7 +14,7 @@ class PathsConfig(BaseModel):
     graph_exports: str = "data/processed/hi_small/graph_v1"
 
 class ApiConfig(BaseModel):
-    host: str = "0.0.0.0"
+    host: str = "127.0.0.1"
     port: int = 8000
     cors_origins: list[str] = ["http://localhost:5173"]
 

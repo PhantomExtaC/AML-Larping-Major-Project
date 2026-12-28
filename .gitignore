@@ -5,6 +5,8 @@ __pycache__/
 
 # Environment
 .venv/
+amlPlayground/
+*.egg-info/
 .env
 
 # IDE
@@ -36,6 +38,10 @@ research/outputs/*
 *.pt
 *.pth
 *.onnx
+
+# Exception: committed model bundle weights
+!research/models/**/*.pt
+!research/models/**/*.pth
 
 # Logs
 *.log
