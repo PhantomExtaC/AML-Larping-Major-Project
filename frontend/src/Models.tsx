@@ -12,7 +12,7 @@ export default function Models() {
             {models.map((m) => (
               <tr key={m.model}>
                 <td>{m.model}</td>
-                <td>{m.model === 'xgboost_f4_v1' ? 'Active' : 'Not loadable yet'}</td>
+                <td>{m.model === 'xgboost_f4_v1' ? 'Active' : 'Not active'}</td>
                 <td>{m.pr_auc.toFixed(3)}</td>
                 <td>{m.roc_auc.toFixed(3)}</td>
                 <td>{m.best_iteration}</td>
@@ -25,3 +25,4 @@ export default function Models() {
     </>
   )
 }
+

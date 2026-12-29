@@ -1,6 +1,7 @@
 import cytoscape from 'cytoscape'
 import fcose from 'cytoscape-fcose'
 import { useEffect, useRef, useState } from 'react'
+import { useDemo } from '../state/mode'
 
 cytoscape.use(fcose)
 
@@ -25,7 +26,7 @@ const injected = ['ACC-1', 'ACC-2', 'ACC-3'] // pretend truth, Demo mode only
 
 export default function CaseGraph() {
   const box = useRef<HTMLDivElement>(null)
-  const [demo, setDemo] = useState(false)
+  const [demo] = useDemo()
   const [selected, setSelected] = useState(sample.nodes[0])
 
   useEffect(() => {
@@ -59,7 +60,7 @@ export default function CaseGraph() {
     <>
       <h1>Case graph (made-up sample)</h1>
       {sample.truncated && <p className="note">This graph is truncated. Expanding neighbours needs the backend.</p>}
-      <label><input type="checkbox" checked={demo} onChange={(e) => setDemo(e.target.checked)} /> Demo overlay (red = injected)</label>
+      <p>{demo ? 'Demo mode: red circles are injected (made-up truth).' : 'Analyst mode: truth is hidden.'} Change the mode on Live demo.</p>
       <p>Blue arrows: cycle. Amber outline: flagged account.</p>
       <div ref={box} className="graph" />
       <p><b>{selected.id}</b>: in {selected.total_in}, out {selected.total_out}. Reasons: {selected.reasons.join(', ') || 'none'}.</p>
