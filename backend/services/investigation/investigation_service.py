@@ -5,6 +5,7 @@ import uuid
 from backend.core.schemas import (
     DecisionRecord, GraphAvailability, InvestigationResult, TransactionEvent,
 )
+from backend.services.graph_models.explain import load_graph_explainer
 from backend.services.investigation.analytics import analyse
 from backend.services.investigation.escalation import should_investigate
 from backend.services.investigation.graph_builder import BuildParams, build_subgraph
@@ -18,6 +19,7 @@ class InvestigationService:
         self.store, self.scorer, self.on_result, self.params = store, scorer, on_result, params
         self.queue: asyncio.Queue = asyncio.Queue(maxsize=max_depth)
         self.timeout = timeout_ms / 1000
+        self.explainer = load_graph_explainer()
         self.dropped = 0
         self.worker: asyncio.Task | None = None
 
@@ -57,6 +59,7 @@ class InvestigationService:
         nodes = edges = 0
         found: dict = {"patterns": [], "fan_in": 0, "fan_out": 0, "cycles": []}
         counterparties: list = []
+        graph = None
         try:
             graph = build_subgraph(self.store, event.sender_id, event.receiver_id, event.timestamp, self.params)
             nodes, edges = len(graph.nodes), len(graph.edges)
@@ -76,12 +79,20 @@ class InvestigationService:
         except Exception as exc:
             status, error = "failed", f"{type(exc).__name__}: {exc}"
 
+        statistics = {k: found[k] for k in ("fan_in", "fan_out")} | {"cycles": len(found["cycles"])}
+        if graph is not None:
+            try:
+                explanation = self.explainer.explain(event, None, {"subgraph": graph, "score": score})
+                statistics["explanation"] = explanation.model_dump()
+            except Exception as exc:
+                status, error = "failed", f"{type(exc).__name__}: {exc}"
+
         return InvestigationResult(
             investigation_id=str(uuid.uuid4()), transaction_id=event.transaction_id,
             graph_risk_score=score, graph_availability=availability, investigation_status=status,
             nodes_examined=nodes, edges_examined=edges, lookback_window=self.params.lookback_days,
             max_hops=self.params.max_hops,
-            graph_statistics={k: found[k] for k in ("fan_in", "fan_out")} | {"cycles": len(found["cycles"])},
+            graph_statistics=statistics,
             suspicious_patterns=found["patterns"], relevant_counterparties=counterparties,
             model_version=self.scorer.model_version,
             processing_latency=(time.perf_counter() - started) * 1000, error=error,
