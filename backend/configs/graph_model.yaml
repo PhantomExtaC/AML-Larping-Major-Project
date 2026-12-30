@@ -3,3 +3,4 @@ use_gpu: false
 batch_size: 128
 embedding_dim: 128
 active_model: "null"
+explainer: graph_evidence
