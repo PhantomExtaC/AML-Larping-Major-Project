@@ -1,0 +1,3 @@
+model,evaluation,val_pr_auc
+v0-baseline-weak,"all validation rows, full training graph",0.1043
+v1-local,"reweighted validation sample, local subgraphs",0.2064

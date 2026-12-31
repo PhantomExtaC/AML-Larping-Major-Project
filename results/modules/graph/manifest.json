@@ -1,0 +1,23 @@
+{
+  "commit": "a987ee2",
+  "date": "2026-12-31",
+  "seeds": [
+    42
+  ],
+  "data_checksums": {
+    "graph_metadata.json": "996345912752e1e973e06e7370f0b49a86b4946542e37f5b1ff8ed3b1d05471f",
+    "nodes.parquet": "6533cf232adaf13c5ebcfaaf09ca515f61156651e8e6e65c97eb88b83f6a03d8",
+    "tail_edges.parquet": "39cf5f08e60a64dd236182398a8a80b1d050961a8df7abaab153a61193c0e9f0",
+    "train_edges.parquet": "421a3e98c319687db5ac4828fdb7f66f71bfe0e64453f325daa66eb1a3b4ee1d",
+    "validation_edges.parquet": "fe346dcc612653e56508fc6dfc25b11f935edc0f4770692eaba988f1a48256d4"
+  },
+  "files": {
+    "figures/v1_local_training.png": "d774ab95bbee45e9b785425cb3ba8b7218ba911558413d575bf9cb3a9ef14654",
+    "REPORT.md": "04d4e37511d49a7ff38d3c86898f818fc1fb8b04f10bd8b0f6f4ef48633ee289",
+    "runs/2026-12-31_v1-local.md": "561526432ea959628090f751183e8f40cee23fe4e9f12f815d232ebcdd6816a5",
+    "tables/cost.csv": "ee1225769fb0bd1597c5738fc3adb31624d089e44bc734592bc0f01b185dd0f4",
+    "tables/history_availability.csv": "f79da2f26054160bd40145292399428e3f48df168903e1381b9f3b2768314517",
+    "tables/results.csv": "90b39536bed8553625c094f99f7bb4813f8d5ac0d97c4a2570f9838de2aa344d",
+    "tables/v1_local_training.csv": "ca44ff055eea4fec58f4e5fdb0a380beede37cf9479d71da7c916cf3cc187345"
+  }
+}
