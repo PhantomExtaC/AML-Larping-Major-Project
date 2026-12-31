@@ -1,0 +1,2 @@
+# Preserve serialized LightGBM model byte offsets.
+research/models/baseline/**/model.txt -text
