@@ -5,6 +5,11 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 
+def clean_time(t: str) -> str:
+    """All times are UTC. One written form is needed, because times are compared as text."""
+    return t.replace(" ", "T").removesuffix("Z").removesuffix("+00:00")
+
+
 @dataclass(frozen=True, order=True)
 class Edge:
     timestamp: str  # ISO format, so text order is time order
@@ -24,7 +29,7 @@ class TemporalGraphStore:
 
     def add_events(self, events) -> None:
         for e in events:
-            edge = Edge(e.timestamp, e.sender_id, e.receiver_id, float(e.amount_paid), e.transaction_id)
+            edge = Edge(clean_time(e.timestamp), e.sender_id, e.receiver_id, float(e.amount_paid), e.transaction_id)
             for store, account in ((self.outgoing, edge.src), (self.incoming, edge.dst)):
                 insort(store[account], edge)
                 if self.max_age_days is not None:
@@ -34,6 +39,7 @@ class TemporalGraphStore:
 
     def edges_before(self, account: str, t: str, lookback_days: int, limit: int) -> list:
         """Most recent edges strictly before t, newest first."""
+        t = clean_time(t)
         start = (datetime.fromisoformat(t) - timedelta(days=lookback_days)).isoformat()
         found = []
         for store in (self.outgoing, self.incoming):
@@ -51,7 +57,8 @@ class TemporalGraphStore:
         count = 0
         for r in df.iter_rows(named=True):
             when = r["timestamp"] if isinstance(r["timestamp"], str) else r["timestamp"].isoformat()
-            if when < up_to:
+            when = clean_time(when)
+            if when < clean_time(up_to):
                 edge = Edge(when, r["sender_id"], r["receiver_id"], float(r["amount_paid"]), r["transaction_id"])
                 self.outgoing[edge.src].append(edge)
                 self.incoming[edge.dst].append(edge)

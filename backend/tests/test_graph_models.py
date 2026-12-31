@@ -4,8 +4,10 @@ from backend.services.graph_models.base import GraphScorer
 from backend.services.graph_models.registry import load_graph_scorer
 
 
-def test_default_is_a_null_scorer_without_a_score():
-    scorer = load_graph_scorer()
+def test_null_scorer_gives_no_score(tmp_path):
+    config = tmp_path / "null.yaml"
+    config.write_text('active_model: "null"\n', encoding="utf-8")
+    scorer = load_graph_scorer(config)
     result = scorer.score(None, None)
 
     assert isinstance(scorer, GraphScorer)

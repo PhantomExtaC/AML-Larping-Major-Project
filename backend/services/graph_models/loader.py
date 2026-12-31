@@ -9,7 +9,7 @@ import torch
 from backend.core.schemas import GraphAvailability, GraphScore, Subgraph, TransactionEvent
 from backend.services.graph_models.architectures import ARCHITECTURES
 from backend.services.graph_models.manifest import Manifest
-from backend.services.graph_models.node_features import local_node_features, ordered
+from backend.services.graph_models.node_features import local_node_table, ordered
 
 ROOT = Path(__file__).resolve().parents[3]
 TOLERANCE = 1e-4
@@ -49,9 +49,9 @@ class BundleScorer:
         accounts = sorted(active | {event.sender_id, event.receiver_id})
         index = {a: i for i, a in enumerate(accounts)}
         zero = {n: 0.0 for n in m.node_feature_names}
+        table = local_node_table(graph) if self.static_table is None else self.static_table
         rows = [
-            ordered(local_node_features(graph, a) if self.static_table is None
-                    else self.static_table.get(a, zero), m.node_feature_names)
+            ordered(table.get(a, zero), m.node_feature_names)
             for a in accounts
         ]
         x = self._scale(rows, m.node_scaling, m.node_feature_names, m.log_node_features)
