@@ -8,16 +8,13 @@ from pathlib import Path
 from tqdm import tqdm
 from sklearn.metrics import average_precision_score, precision_recall_fscore_support
 
-from backend.core.config import get_settings
 from backend.services.features.feature_contract import FeatureContract
 from backend.services.features.online_feature_engine import OnlineFeatureEngine, group_by_timestamp
 from backend.services.features.snapshot import load_snapshot
-from backend.services.inference.registry import load_tabular_scorer
-from backend.services.inference.risk_policy import RiskPolicy
+from backend.services.inference.registry import load_tabular_runtime
 from backend.core.schemas import TransactionEvent
 
 def run_replay(args):
-    settings = get_settings()
     base_dir = Path(__file__).resolve().parents[2]
     
     if args.split == "test" and not args.allow_test:
@@ -42,11 +39,20 @@ def run_replay(args):
         print(f"Loading snapshot from {args.warm_start}...")
         engine = load_snapshot(Path(args.warm_start))
         
-    scorer = load_tabular_scorer(contract=contract)
-    
-    assert settings.risk_policy is not None, "Risk policy config is missing"
-    policy = RiskPolicy(settings.risk_policy)
-    
+    runtime = load_tabular_runtime(
+        config_path=args.model_config,
+        contract=contract,
+    )
+
+    scorer = runtime.scorer
+    policy = runtime.policy
+    model_info = scorer.model_info()
+
+    print("Active model:", runtime.model_dir.name)
+    print("Threshold source:", runtime.threshold_source)
+    print("Alert threshold:", policy.config.alert_threshold)
+    print("Escalation threshold:", policy.config.escalation_threshold)
+
     print("Preparing Event Stream...")
     raw_events = [
         TransactionEvent(event_id=f"evt_{row['transaction_id']}", **row) 
@@ -78,7 +84,7 @@ def run_replay(args):
                 transaction_id=row.transaction_id,
                 risk_score=float(scores[idx]),
                 model_version=scorer.model_version,
-                feature_version="f4_v1",
+                feature_version=model_info["feature_version"],
                 latency_ms=(f_latency + s_latency + (time.perf_counter() - p0) * 1000.0) / len(features)
             )
             results.append(decision)
@@ -95,7 +101,7 @@ def run_replay(args):
     deferred = [r for r in results if r.investigation_deferred]
     
     if has_positives:
-        pred_labels = (y_scores >= settings.risk_policy.alert_threshold).astype(int)
+        pred_labels = (y_scores >= policy.config.alert_threshold).astype(int)
         precision, recall, f1, _ = precision_recall_fscore_support(y_true, pred_labels, average='binary', zero_division=0)
     else:
         precision, recall, f1 = 0.0, 0.0, 0.0
@@ -106,6 +112,12 @@ def run_replay(args):
     
     summary = {
         "split": args.split,
+        "active_model": runtime.model_dir.name,
+        "model_version": scorer.model_version,
+        "feature_version": model_info["feature_version"],
+        "threshold_version": policy.threshold_version,
+        "threshold_source": runtime.threshold_source,
+        "risk_policy": policy.config.model_dump(),
         "events_processed": len(results),
         "mean_latency_ms": float(np.mean(latencies)) if latencies else 0.0,
         "p95_latency_ms": float(np.percentile(latencies, 95)) if latencies else 0.0,
@@ -132,44 +144,150 @@ def run_replay(args):
     print("\n--- Summary ---")
     print(json.dumps(summary, indent=2))
     
+    parity = {"status": "not_checked"}
+
     if args.split == "validation":
-        val_pred_file = base_dir / "results/models/xgboost_f4_v1/validation_predictions.parquet"
-        if val_pred_file.exists():
-            print("\nComparing against offline baseline predictions...")
-            offline = pl.scan_parquet(val_pred_file).collect()
-            offline_scores = dict(zip(offline.get_column("transaction_id").to_list(), offline.get_column("xgboost_probability").to_list()))
-            
+        baseline_dir = base_dir / "research/models/baseline"
+
+        score_columns = {
+            (baseline_dir / "xgboost_f4_v1").resolve():
+                "xgboost_probability",
+            (baseline_dir / "lightgbm_f4_v2").resolve():
+                "lightgbm_probability",
+        }
+
+        selected_dir = runtime.model_dir.resolve()
+        score_column = score_columns.get(selected_dir)
+        reference_file = args.offline_predictions
+
+        if (
+            reference_file is None
+            and selected_dir
+            == (baseline_dir / "xgboost_f4_v1").resolve()
+        ):
+            reference_file = (
+                base_dir
+                / "results/models/xgboost_f4_v1/validation_predictions.parquet"
+            )
+
+        if args.offline_predictions is not None:
+            if not reference_file.exists():
+                raise FileNotFoundError(reference_file)
+
+            if score_column is None:
+                raise ValueError("Unknown model reference score column.")
+
+        if (
+            score_column is not None
+            and reference_file is not None
+            and reference_file.exists()
+        ):
+            offline = pl.read_parquet(
+                reference_file,
+                columns=["transaction_id", score_column],
+            )
+
+            if offline["transaction_id"].n_unique() != offline.height:
+                raise ValueError("Duplicate offline transaction IDs.")
+
+            offline_scores = dict(zip(
+                offline["transaction_id"].to_list(),
+                offline[score_column].to_list(),
+            ))
+
+            matched = 0
             max_diff = 0.0
             worst_tx = None
-            for r in results:
-                if r.transaction_id in offline_scores:
-                    diff = abs(r.risk_score - offline_scores[r.transaction_id])
-                    if diff > max_diff:
-                        max_diff = diff
-                        worst_tx = r.transaction_id
-            
-            print(f"Max absolute probability difference vs offline: {max_diff:.8f}")
-            if max_diff > 1e-5 and worst_tx is not None:
-                print(f"WARNING: Replay predictions drift beyond tolerance! Diagnosing worst transaction: {worst_tx}")
-                # Auto-diagnose feature mismatch
-                off_row = df.filter(pl.col("transaction_id") == worst_tx).to_dicts()[0]
+
+            for result in results:
+                tx_id = result.transaction_id
+
+                if tx_id not in offline_scores:
+                    continue
+
+                reference = offline_scores[tx_id]
+
+                if reference is None or not math.isfinite(reference):
+                    raise ValueError("Invalid offline probability.")
+
+                if not math.isfinite(result.risk_score):
+                    raise ValueError("Invalid replay probability.")
+
+                matched += 1
+                diff = abs(result.risk_score - reference)
+
+                if diff > max_diff:
+                    max_diff = diff
+                    worst_tx = tx_id
+
+            missing = len(results) - matched
+
+            if missing or not matched:
+                status = "incomplete"
+            elif max_diff > 1e-5:
+                status = "drift"
+            else:
+                status = "pass"
+
+            parity = {
+                "status": status,
+                "reference_file": str(reference_file),
+                "score_column": score_column,
+                "matched_rows": matched,
+                "missing_rows": missing,
+                "max_absolute_difference": max_diff if matched else None,
+                "worst_transaction": worst_tx,
+                "tolerance": 1e-5,
+            }
+
+            if status == "drift" and worst_tx is not None:
+                print("WARNING: Replay prediction drift detected.")
+
+                off_row = df.filter(
+                    pl.col("transaction_id") == worst_tx
+                ).to_dicts()[0]
+
                 on_row = feature_memory[worst_tx]
-                print(f"\n--- Diagnostic Feature Mismatch (TX {worst_tx}) ---")
+
                 for col in contract.numeric_features:
-                    val_online = on_row.get(col)
-                    val_offline = off_row.get(col)
-                    
-                    if (val_online is None or math.isnan(val_online)) and (val_offline is None or math.isnan(val_offline)):
+                    online = on_row.get(col)
+                    offline_value = off_row.get(col)
+
+                    online_missing = (
+                        online is None or math.isnan(online)
+                    )
+
+                    offline_missing = (
+                        offline_value is None or math.isnan(offline_value)
+                    )
+
+                    if online_missing and offline_missing:
                         continue
-                    
-                    if val_online is None or val_offline is None or math.isnan(val_online) or math.isnan(val_offline):
-                        print(f"[!] {col}: Online={val_online}, Offline={val_offline}")
-                        continue
-                        
-                    if not math.isclose(val_online, val_offline, rel_tol=1e-5, abs_tol=1e-5):
-                        print(f"[!] {col}: Online={val_online}, Offline={val_offline}")
+
+                    if (
+                        online_missing
+                        or offline_missing
+                        or not math.isclose(
+                            online, offline_value,
+                            rel_tol=1e-5,
+                            abs_tol=1e-5,
+                        )
+                    ):
+                        print(
+                            f"[!] {col}: Online={online}, "
+                            f"Offline={offline_value}"
+                        )
         else:
-            print("Offline baseline predictions not found for comparison.")
+            parity = {"status": "reference_unavailable"}
+
+    summary["offline_parity"] = parity
+
+    with open(out_dir / "replay_summary.json", "w", encoding="utf-8") as f:
+        json.dump(summary, f, indent=2)
+
+    print("Offline parity:")
+    print(json.dumps(parity, indent=2))
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
@@ -178,4 +296,6 @@ if __name__ == "__main__":
     parser.add_argument("--warm-start", type=str, default=None)
     parser.add_argument("--out", type=str, default=None)
     parser.add_argument("--allow-test", action="store_true")
+    parser.add_argument("--model-config", type=Path, default=None)
+    parser.add_argument("--offline-predictions", type=Path, default=None)
     run_replay(parser.parse_args())
