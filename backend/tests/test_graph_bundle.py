@@ -7,7 +7,7 @@ torch = pytest.importorskip("torch")
 from backend.core.schemas import GraphEdge, Subgraph, TransactionEvent
 from backend.services.graph_models.architectures import ARCHITECTURES
 from backend.services.graph_models.loader import load_graph_model
-from backend.services.graph_models.node_features import ordered
+from backend.services.graph_models.node_features import local_node_features, local_node_table, ordered
 
 
 def make_bundle(path, offset=0.0, architecture="graphsage_edge_v1"):
@@ -58,3 +58,10 @@ def test_bad_bundles_are_rejected(tmp_path, change):
 def test_missing_features_are_named():
     with pytest.raises(ValueError, match="b"):
         ordered({"a": 1.0}, ["a", "b"])
+
+
+def test_node_table_matches_the_single_account_function():
+    graph = subgraph("2022-09-01T00:00:00")
+
+    assert local_node_table(graph)["A"] == local_node_features(graph, "A")
+    assert local_node_table(graph)["B"]["train_in_amount_sum"] == 5.0
