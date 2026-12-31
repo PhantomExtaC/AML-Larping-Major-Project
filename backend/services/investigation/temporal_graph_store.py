@@ -17,6 +17,7 @@ class Edge:
     dst: str
     amount_paid: float
     transaction_id: int = 0
+    currency: str = ""
 
 
 class TemporalGraphStore:
@@ -29,7 +30,8 @@ class TemporalGraphStore:
 
     def add_events(self, events) -> None:
         for e in events:
-            edge = Edge(clean_time(e.timestamp), e.sender_id, e.receiver_id, float(e.amount_paid), e.transaction_id)
+            edge = Edge(clean_time(e.timestamp), e.sender_id, e.receiver_id, float(e.amount_paid), e.transaction_id,
+                        getattr(e, "payment_currency", ""))
             for store, account in ((self.outgoing, edge.src), (self.incoming, edge.dst)):
                 insort(store[account], edge)
                 if self.max_age_days is not None:
