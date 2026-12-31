@@ -46,3 +46,9 @@ def test_old_edges_are_evicted():
                                   timestamp="2022-09-05T00:00:00", amount_paid=1)])
 
     assert len(s.outgoing["A"]) == 1
+
+
+def test_same_moment_in_another_format_is_excluded():
+    s = store(event(1, "A", "B", 10))
+
+    assert build_subgraph(s, "A", "B", "2022-09-01T10:00:00Z").edges == []
