@@ -1,4 +1,3 @@
-import uuid
 from backend.core.config import get_settings
 from backend.core.ids import make_account_id, derive_rng
 from backend.core.schemas import StreamMessage, TransactionScoredMessage, AlertCreatedMessage
