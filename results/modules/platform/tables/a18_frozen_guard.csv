@@ -1,0 +1,13 @@
+﻿check,expected,actual,status
+ordinary_file_change,allow,allow,PASS
+frozen_schema_without_ccr,block,block,PASS
+frozen_schema_with_ccr,allow,allow,PASS
+frozen_feature_change,block,block,PASS
+empty_ccr_marker,block,block,PASS
+frozen_list_modification,block,block,PASS
+frozen_file_rename,block,block,PASS
+local_tests_passed,7,7,PASS
+ruff_errors,0,0,PASS
+current_branch_guard,allow,allow,PASS
+hosted_ci,pass,pending,PENDING
+required_status_check,enabled,pending,PENDING
