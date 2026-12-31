@@ -23,6 +23,9 @@ select = ["E4", "E7", "E9", "F"]
 "backend/services/features/online_feature_engine.py" = ["F401", "F541"]
 "backend/services/features/rolling_windows.py" = ["F401"]
 
+# Check optional PyTorch dependency before importing graph modules.
+"backend/tests/test_graph_bundle.py" = ["E402"]
+
 [tool.mypy]
 python_version = "3.13"
 ignore_missing_imports = true
