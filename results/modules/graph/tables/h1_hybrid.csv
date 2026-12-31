@@ -1,0 +1,7 @@
+features,seed,val_pr_auc_estimated
+132 features,42,0.43
+132 features,43,0.442
+132 features,44,0.414
+132 + 3 graph,42,0.4876
+132 + 3 graph,43,0.4801
+132 + 3 graph,44,0.4674

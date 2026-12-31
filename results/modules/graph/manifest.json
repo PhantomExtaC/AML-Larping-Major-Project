@@ -1,5 +1,5 @@
 {
-  "commit": "a987ee2",
+  "commit": "2f6d95e",
   "date": "2026-12-31",
   "seeds": [
     42
@@ -13,9 +13,11 @@
   },
   "files": {
     "figures/v1_local_training.png": "d774ab95bbee45e9b785425cb3ba8b7218ba911558413d575bf9cb3a9ef14654",
-    "REPORT.md": "04d4e37511d49a7ff38d3c86898f818fc1fb8b04f10bd8b0f6f4ef48633ee289",
+    "REPORT.md": "4e9c7ea44e6b1f94ce35aa4062519784a87a0206c4b765a08f46fc9a58a4594e",
+    "runs/2026-12-31_h1_hybrid.md": "167b127c857d3c2479bf362189c8b169fcb54f9a37917a164a5376aeec05fd3d",
     "runs/2026-12-31_v1-local.md": "561526432ea959628090f751183e8f40cee23fe4e9f12f815d232ebcdd6816a5",
-    "tables/cost.csv": "ee1225769fb0bd1597c5738fc3adb31624d089e44bc734592bc0f01b185dd0f4",
+    "tables/cost.csv": "b9777f126f02e11f41f91deb558f83542f70048bac5f9d9220bb3c6d8e03a1bc",
+    "tables/h1_hybrid.csv": "ed23c1a2c0d37d5bdf5ba701af7b1483ce1137b149c2418f40b9d6df2ad79daf",
     "tables/history_availability.csv": "f79da2f26054160bd40145292399428e3f48df168903e1381b9f3b2768314517",
     "tables/results.csv": "90b39536bed8553625c094f99f7bb4813f8d5ac0d97c4a2570f9838de2aa344d",
     "tables/v1_local_training.csv": "ca44ff055eea4fec58f4e5fdb0a380beede37cf9479d71da7c916cf3cc187345"

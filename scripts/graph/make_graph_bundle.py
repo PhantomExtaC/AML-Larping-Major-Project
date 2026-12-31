@@ -73,6 +73,13 @@ def table(df):
     return head + "\n" + "\n".join("| " + " | ".join(map(str, r)) + " |" for r in df.itertuples(index=False))
 
 
+h1_file = OUT / "tables/h1_hybrid.csv"
+h1 = "" if not h1_file.exists() else (
+    "### H1: three graph statistics added to the tabular features (tables/h1_hybrid.csv)\n\n"
+    + table(pd.read_csv(h1_file))
+    + "\n\nBoth arms use the same sampled rows and settings, with three seeds. The graph arm scored higher for every seed. "
+    "Compare only within this table. Validation was also used for early stopping. "
+    "Which statistic matters was not tested.")
 commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
 (OUT / "REPORT.md").write_text(f"""# Graph results report
 
@@ -97,6 +104,8 @@ Both are far below the tabular models.
   Its validation score was unstable between epochs (figures/v1_local_training.png, made by scripts/graph/make_graph_bundle.py).
 - The newest PyTorch release failed with torch_geometric, so version 2.11 was used.
 - No ablation has isolated which change caused the difference between v0 and v1-local.
+
+{h1}
 
 ## 5. Explainability results
 Each investigation lists loops, fan-in, fan-out, pass-through and the edges involved.
@@ -139,3 +148,4 @@ files = sorted(p for p in OUT.rglob("*") if p.is_file() and p.name != "manifest.
     "files": {p.relative_to(OUT).as_posix(): sha(p) for p in files},
 }, indent=2) + "\n", encoding="utf-8")
 print(table(results), table(cost), table(history), sep="\n\n")
+
