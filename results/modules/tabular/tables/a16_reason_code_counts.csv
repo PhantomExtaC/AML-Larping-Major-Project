@@ -1,0 +1,11 @@
+model,reason_code,count
+xgboost_f4_v1,PAIR_HISTORY,20
+xgboost_f4_v1,PAYMENT_METHOD,20
+xgboost_f4_v1,ACCOUNT_AGE,8
+xgboost_f4_v1,COUNTERPARTIES,5
+xgboost_f4_v1,AMOUNT_PATTERN,1
+lightgbm_f4_v2,PAIR_HISTORY,19
+lightgbm_f4_v2,PAYMENT_METHOD,20
+lightgbm_f4_v2,ACCOUNT_AGE,19
+lightgbm_f4_v2,COUNTERPARTIES,1
+lightgbm_f4_v2,AMOUNT_PATTERN,0

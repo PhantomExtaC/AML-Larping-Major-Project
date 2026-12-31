@@ -1,1 +1,2 @@
 - 2026-12-24 | Johan | J1: Added GraphSAGE v0 handover kit, Drive data pack links, and verified replay_reference.md
+- 2026-12-31 | Ansh | A16: Tabular validation metrics, calibration and SHAP verified; LightGBM v2 recommended. Activation pending A15; 46 backend tests passed.
