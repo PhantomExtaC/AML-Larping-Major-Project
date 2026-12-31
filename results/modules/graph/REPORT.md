@@ -7,7 +7,7 @@ It runs after the tabular decision and never changes that decision. Scores are n
 
 ## 2. Setup
 Data folder: data/processed/hi_small/graph_v1. Training used the training split; model choice used validation.
-Features and seeds are in each bundle manifest. Commit: a987ee2.
+Features and seeds are in each bundle manifest. Commit: 2f6d95e.
 
 ## 3. Main results (tables/results.csv)
 | model | evaluation | val_pr_auc |
@@ -25,6 +25,19 @@ Both are far below the tabular models.
 - The newest PyTorch release failed with torch_geometric, so version 2.11 was used.
 - No ablation has isolated which change caused the difference between v0 and v1-local.
 
+### H1: three graph statistics added to the tabular features (tables/h1_hybrid.csv)
+
+| features | seed | val_pr_auc_estimated |
+|---|---|---|
+| 132 features | 42 | 0.43 |
+| 132 features | 43 | 0.442 |
+| 132 features | 44 | 0.414 |
+| 132 + 3 graph | 42 | 0.4876 |
+| 132 + 3 graph | 43 | 0.4801 |
+| 132 + 3 graph | 44 | 0.4674 |
+
+Both arms use the same sampled rows and settings, with three seeds. The graph arm scored higher for every seed. Compare only within this table. Validation was also used for early stopping. Which statistic matters was not tested.
+
 ## 5. Explainability results
 Each investigation lists loops, fan-in, fan-out, pass-through and the edges involved.
 These are deterministic patterns, not measures of what changed the model score. Not yet evaluated with users.
@@ -32,8 +45,8 @@ These are deterministic patterns, not measures of what changed the model score. 
 ## 6. Cost and speed (tables/cost.csv)
 | step | events | p50_ms | p95_ms |
 |---|---|---|---|
-| build subgraph | 500 | 0.78 | 2.9 |
-| score on CPU | 500 | 1.19 | 2.41 |
+| build subgraph | 500 | 0.87 | 2.99 |
+| score on CPU | 500 | 1.82 | 2.97 |
 
 History availability for the same events (tables/history_availability.csv):
 
