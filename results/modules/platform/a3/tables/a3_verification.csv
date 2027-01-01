@@ -1,0 +1,14 @@
+check,value,status
+ibm_contract_tests,6,PASS
+styx_contract_tests,13,PASS
+backend_tests_passed,61,PASS
+backend_tests_skipped,1,SKIPPED
+ibm_smoke_events,1000,PASS
+styx_parquet_events,10365,PASS
+styx_sse_single_events,1059,PASS
+styx_sse_batch_events,1059,PASS
+single_batch_equality,true,PASS
+supported_currencies,15,PASS
+supported_payment_formats,7,PASS
+ruff_checks,passed,PASS
+live_server_connection,not_tested,PENDING
