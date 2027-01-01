@@ -1,0 +1,3 @@
+model,sample_size,labelled_features,max_offline_score_difference,max_shap_margin_difference,max_sigmoid_score_difference,alerts_with_reason_codes,reason_code_coverage,mapped_positive_features,total_positive_features
+xgboost_f4_v1,20,132,0.0,9.5367431640625e-6,7.583796635124429e-8,20,1.0,59,200
+lightgbm_f4_v2,20,132,0.0,2.930988785010413e-14,0.0,20,1.0,91,200

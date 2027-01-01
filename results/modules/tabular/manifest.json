@@ -1,0 +1,50 @@
+{
+  "module": "tabular",
+  "owner": "Ansh",
+  "card": "A16",
+  "date": "2026-12-31",
+  "branch": "ansh/A16-tabular-verification",
+  "commit": "a9aaa2a000623636d6720616abbee82c242f376a",
+  "commit_type": "implementation_commit",
+  "dataset": "IBM AML HI-Small",
+  "split": "validation",
+  "feature_version": "f4_v1",
+  "seeds": [],
+  "python_version": "3.13.17",
+  "environment": {
+    "numpy": "2.5.5",
+    "polars": "2.2.0",
+    "xgboost": "3.5.0",
+    "lightgbm": "4.7.0",
+    "scikit-learn": "1.10.0",
+    "matplotlib": "3.11.2",
+    "ruff": "0.17.8",
+    "pytest": "9.2.0"
+  },
+  "selected_model": "lightgbm_f4_v2",
+  "active_model": "xgboost_f4_v1",
+  "activation_status": "pending A15",
+  "data_checksums": {
+    "data/processed/hi_small/modeling/splits/validation.parquet": "10bcc9c6d5903ddf2f37cdc0852a4c7cfff5ad27a2cc18a7f45df7c88eb38157"
+  },
+  "input_checksums": {
+    "research/models/baseline/xgboost_f4_v1/model.json": "a2547a92f4a2b81bccb4afe9a1d9c880d3926a10af76dff896564b12e20948a3",
+    "research/models/baseline/lightgbm_f4_v2/model.txt": "3819251840adc34e77077a794818efd99a3310cf81528f914b5f9da50292c20d",
+    "research/models/baseline/xgboost_f4_v1/feature_definition.json": "3c72ca9be7b6d674a6e8b664676adcd149b279bf5c9e304345eabc06304819a0",
+    "research/models/baseline/lightgbm_f4_v2/feature_definition.json": "3c72ca9be7b6d674a6e8b664676adcd149b279bf5c9e304345eabc06304819a0",
+    "research/models/baseline/xgboost_f4_v1/calibration.json": "964e1e07b38f1fb758419698e8f31ea8cac596aca68f5aded2154063e802de34",
+    "backend/configs/risk_policy.yaml": "18baeb1c78cdc24b1e2b17075420baf0e60f9b3182972dd84aba2f87c5ed424c"
+  },
+  "file_checksum_source": "staged_git_blobs",
+  "files": {
+    "figures/a16_reliability.png": "f1016ca33606bc7740828f30a1b75efcc4835cbe48df98d3a9a661a0038d3758",
+    "REPORT.md": "d126eca3f2a106173b4492f2b670dcb7406c6a50636238041e5a2e697fff85e4",
+    "runs/2026-12-31_a16_verify.md": "4a1c2a36f057aae81f86ae1ccc74bbac34abbefd9a33da66243fdecb42fd1161",
+    "tables/a16_calibration_metrics.csv": "ca7648b2f0bb2f79d5d85d7eb3af7912c3a0bdfe7dbfae0721f9fff27c2b351e",
+    "tables/a16_equal_budget.csv": "b1ec281683762f39b7340c45b5bbfe3332d70086f0efec73f65f047aeaf5867d",
+    "tables/a16_reason_code_counts.csv": "b2a41ec4f2fdb38b17150c52ffdd2bf6c4b2ef968fa566d8a0227f94cf7cabc8",
+    "tables/a16_reliability_bins.csv": "8631723968d924b52fb46538bfdb3b6eea72caa88b1c04c83df24749b017fdb1",
+    "tables/a16_shap_summary.csv": "9758bbade583f8d7d27db6bf2c2c2a4b0a43e21e47ff8acaf3675c53d34d80cb",
+    "tables/a16_validation_metrics.csv": "8f3d7fe622521d2b121cbec2bac73ac0c84e545c8d555f28c1291bec9edf05ac"
+  }
+}
