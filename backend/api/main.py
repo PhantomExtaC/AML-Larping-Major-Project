@@ -10,7 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from backend.api.lifecycle import ReplayController
 from backend.api.replay import ReplayPlan, prepare_replay
 from backend.api.response_models import ReplayRequest
-from backend.api.routes import records, simulation
+from backend.api.routes import records, simulation, stream
 from backend.core.config import get_settings
 from backend.core.logging import setup_logging
 from backend.services.pipeline.event_bus import EventBus
@@ -109,6 +109,8 @@ def create_app(
         simulation.router,
         prefix="/api/v1",
     )
+
+    application.include_router(stream.router)
 
     return application
 
