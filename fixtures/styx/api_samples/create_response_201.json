@@ -1,0 +1,30 @@
+{
+  "simulation_id": "sim_000001_02cccb19",
+  "state": "created",
+  "created_at_utc": "2026-12-31T14:03:13Z",
+  "config_hash": "02cccb193c00fa1e3606060dbea42595efe970a66872882549f185ff7a128158",
+  "profile_hash": "e00b667bea456dd949a1d1838692b142c7c04693fc1f2a375492cbcc5506710d",
+  "kb_version": "0.1.0+63566658789b0529",
+  "seeds": {
+    "population": 1465473025,
+    "behaviour": 1465473026,
+    "scenario": 1465473027
+  },
+  "speed_factor": null,
+  "fraud_enabled": true,
+  "progress": {
+    "emitted_tx_count": 0,
+    "target_normal_tx_count": 1000,
+    "horizon_start_epoch_secs": 1661990400,
+    "horizon_end_epoch_secs": 1663499880,
+    "active_model_subscribers": 0,
+    "active_research_subscribers": 0
+  },
+  "allowed_actions": [
+    "start",
+    "stop",
+    "update_speed",
+    "inject_scenario",
+    "delete"
+  ]
+}

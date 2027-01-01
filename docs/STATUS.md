@@ -1,3 +1,12 @@
+* 2026-12-24 | Johan | J1: Added GraphSAGE v0 handover kit, Drive data pack links, and verified replay\_reference.md
+* \- 2026-12-31 | Ansh | A18: Frozen-file CI guard implemented; 7 tests passed, Ruff clean, local guard passed. Hosted verification pending.
+
+* \- 2026-12-31 | Ansh | A2: CI workflow and PR template implemented; 42 backend tests passed, 1 skipped; Ruff passed. Hosted CI and branch protection pending.
+
 - 2026-12-24 | Johan | J1: Added GraphSAGE v0 handover kit, Drive data pack links, and verified replay_reference.md
 - 2026-12-31 | Ansh | A16: Tabular validation metrics, calibration and SHAP verified; LightGBM v2 recommended. Activation pending A15; 46 backend tests passed.
 - 2026-12-31 | Ansh | A15: Model-specific thresholds implemented; 10000 XGBoost decisions preserved; LightGBM manifest policy verified; 56 tests passed. Replay drift and activation pending.
+- 2026-12-28 | Ansh | A1: Repository hygiene fixes B1, B2, B3, B5, B6; API bound to 127.0.0.1; registered pytest data marker; 26 backend tests passed.
+
+- 2026-12-31 | Johan | J2, J8 | Exported verified Styx compatibility pack (10,365-row Parquet sample, 1k SSE captures, OpenAPI 3.1, REST/error samples, currency map; 2.6 MB) to fixtures/styx/ and docs/STYX_EXPORT.md.
+- 2027-01-01 | Ansh | A3: IBM and real Styx event sources verified; 10365 Parquet events, 1059 identical single/batch SSE events; 61 backend tests passed, 1 skipped.

@@ -17,7 +17,6 @@ def compute_global_importance(
     mean_abs_shap = np.mean(np.abs(contribs), axis=0)
     
     pos_mask = (y_true == 1)
-    neg_mask = (y_true == 0)
     sample_prevalence = pos_mask.mean()
     
     weights = np.ones(len(y_true), dtype=float)

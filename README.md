@@ -469,53 +469,15 @@ Graph Neural Networks are treated as experimental research components rather tha
 
 ---
 
-# 10. Graph Database
+# 10. Graph Storage
 
-Planned application-level graph database:
-
-### Neo4j
-
-Neo4j will eventually support:
-
-- investigator graph exploration;
-- entity relationship queries;
-- multi-hop traversal;
-- transaction path discovery;
-- sanctions relationship analysis;
-- network visualization.
-
-For early research:
-
-```text
-Parquet + NetworkX
-```
-
-is sufficient.
-
-Neo4j should not become a dependency for basic model experimentation.
+The graph is held in memory. Research work uses Parquet and NetworkX. No graph database server is used.
 
 ---
 
 # 11. Relational Database
 
-Planned relational database:
-
-### PostgreSQL
-
-Used for application data such as:
-
-```text
-Transactions
-Entities
-Alerts
-Cases
-Users
-Model metadata
-Audit events
-Investigation status
-```
-
-The design intentionally separates transactional application storage from graph relationship storage.
+The application uses SQLite (planned, not yet implemented) for transactions, decisions, alerts, cases and audit events.
 
 ---
 
@@ -1353,13 +1315,7 @@ APP_ENV=development
 
 LOG_LEVEL=INFO
 
-DATABASE_URL=postgresql+psycopg://fincrime:fincrime@localhost:5432/fincrime
-
 ENTITY_HASH_SECRET=CHANGE_ME
-
-NEO4J_URI=bolt://localhost:7687
-NEO4J_USER=neo4j
-NEO4J_PASSWORD=CHANGE_ME
 ```
 
 Never commit the actual `.env` file.
@@ -1645,8 +1601,8 @@ FastAPI
 Risk Engine
 Alert Engine
 Case Management
-PostgreSQL
-Neo4j
+SQLite
+In-memory graph
 ```
 
 ---

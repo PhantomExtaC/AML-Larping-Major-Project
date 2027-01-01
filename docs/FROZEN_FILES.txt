@@ -1,0 +1,8 @@
+# Frozen project contracts and reference artifacts
+
+research/models/baseline/xgboost_f4_v1/feature_definition.json
+research/models/baseline/xgboost_f4_v1/model.json
+data/processed/hi_small/modeling/splits/*
+backend/services/features/*
+results/models/xgboost_f4_v1/validation_predictions.parquet
+backend/core/schemas.py

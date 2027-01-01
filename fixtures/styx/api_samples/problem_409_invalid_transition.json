@@ -1,0 +1,23 @@
+{
+  "status": 409,
+  "body": {
+    "type": "urn:styx:problem:invalid-state-transition",
+    "title": "Invalid simulation state transition",
+    "status": 409,
+    "detail": "Cannot execute 'pause' while simulation 'sim_000001_02cccb19' is in state 'created'.",
+    "instance": "/api/v1/simulations/sim_000001_02cccb19/pause",
+    "code": "INVALID_STATE_TRANSITION",
+    "request_id": "req_000000000010",
+    "state_transition": {
+      "current_state": "created",
+      "attempted_action": "pause",
+      "allowed_actions": [
+        "start",
+        "stop",
+        "update_speed",
+        "inject_scenario",
+        "delete"
+      ]
+    }
+  }
+}

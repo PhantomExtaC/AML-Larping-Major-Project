@@ -1,0 +1,33 @@
+﻿name: Frozen File Guard
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  frozen-files:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Check frozen files
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: python scripts/ci/check_frozen_files.py --base "$BASE_SHA" --head "$HEAD_SHA"
+
+      - name: Install test dependencies
+        run: python -m pip install pytest
+
+      - name: Test frozen-file guard
+        run: python -m pytest backend/tests/test_frozen_files.py -q
