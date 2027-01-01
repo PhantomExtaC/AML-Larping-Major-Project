@@ -187,3 +187,24 @@ python -m scripts.evaluate.verify\_tabular\_a16
 python -m scripts.evaluate.verify\_calibration\_a16
 
 python -m scripts.evaluate.verify\_shap\_a16
+
+## A15 - Model-specific threshold integration
+
+The runtime now resolves risk policy from the selected model
+manifest, with existing XGBoost thresholds as fallback.
+
+All 10000 XGBoost replay decisions were preserved.
+
+LightGBM v2 manifest thresholds:
+- Alert: 0.22101251344477574
+- Escalation: 0.0021583749418088204
+
+LightGBM generated 5 alerts and 273 escalations.
+Backend verification passed: 56 tests, 1 skipped.
+
+Online/offline drift remains unresolved for both models.
+Permanent LightGBM activation and provisional risk-band
+confirmation remain pending.
+
+See tables/a15_replay_comparison.csv and
+runs/2026-12-31_a15_thresholds.md.

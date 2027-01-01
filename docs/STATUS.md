@@ -5,6 +5,7 @@
 
 - 2026-12-24 | Johan | J1: Added GraphSAGE v0 handover kit, Drive data pack links, and verified replay_reference.md
 - 2026-12-31 | Ansh | A16: Tabular validation metrics, calibration and SHAP verified; LightGBM v2 recommended. Activation pending A15; 46 backend tests passed.
+- 2026-12-31 | Ansh | A15: Model-specific thresholds implemented; 10000 XGBoost decisions preserved; LightGBM manifest policy verified; 56 tests passed. Replay drift and activation pending.
 - 2026-12-28 | Ansh | A1: Repository hygiene fixes B1, B2, B3, B5, B6; API bound to 127.0.0.1; registered pytest data marker; 26 backend tests passed.
 
 - 2026-12-31 | Johan | J2, J8 | Exported verified Styx compatibility pack (10,365-row Parquet sample, 1k SSE captures, OpenAPI 3.1, REST/error samples, currency map; 2.6 MB) to fixtures/styx/ and docs/STYX_EXPORT.md.
