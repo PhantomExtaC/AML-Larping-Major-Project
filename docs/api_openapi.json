@@ -1,0 +1,1060 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "AML Simulation Platform",
+    "description": "Explainable, Multi-Agent AML Simulation and Risk Investigation API",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Health Check",
+        "operationId": "health_check_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/transactions": {
+      "get": {
+        "tags": [
+          "Transactions"
+        ],
+        "summary": "List Transactions",
+        "operationId": "list_transactions_api_v1_transactions_get",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 1000,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransactionPage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/transactions/{transaction_id}": {
+      "get": {
+        "tags": [
+          "Transactions"
+        ],
+        "summary": "Get Transaction",
+        "operationId": "get_transaction_api_v1_transactions__transaction_id__get",
+        "parameters": [
+          {
+            "name": "transaction_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Transaction Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScoredTransaction"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/alerts": {
+      "get": {
+        "tags": [
+          "Alerts"
+        ],
+        "summary": "List Alerts",
+        "operationId": "list_alerts_api_v1_alerts_get",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 1000,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransactionPage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/investigations/{transaction_id}": {
+      "get": {
+        "tags": [
+          "Investigations"
+        ],
+        "summary": "Get Investigation",
+        "operationId": "get_investigation_api_v1_investigations__transaction_id__get",
+        "parameters": [
+          {
+            "name": "transaction_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Transaction Id"
+            }
+          },
+          {
+            "name": "attempt",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Attempt"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvestigationResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/simulation/start": {
+      "post": {
+        "tags": [
+          "Simulation"
+        ],
+        "summary": "Start Simulation",
+        "operationId": "start_simulation_api_v1_simulation_start_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplayRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReplayStatus"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/simulation/status": {
+      "get": {
+        "tags": [
+          "Simulation"
+        ],
+        "summary": "Simulation Status",
+        "operationId": "simulation_status_api_v1_simulation_status_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReplayStatus"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/models": {
+      "get": {
+        "tags": [
+          "Models"
+        ],
+        "summary": "Model Status",
+        "operationId": "model_status_api_v1_models_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelStatus"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/metrics": {
+      "get": {
+        "tags": [
+          "Metrics"
+        ],
+        "summary": "Metrics",
+        "operationId": "metrics_api_v1_metrics_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReplayMetrics"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "DecisionRecord": {
+        "properties": {
+          "transaction_id": {
+            "type": "integer",
+            "title": "Transaction Id"
+          },
+          "risk_score": {
+            "type": "number",
+            "title": "Risk Score"
+          },
+          "risk_band": {
+            "type": "string",
+            "title": "Risk Band"
+          },
+          "decision": {
+            "type": "string",
+            "title": "Decision"
+          },
+          "escalation_required": {
+            "type": "boolean",
+            "title": "Escalation Required"
+          },
+          "escalation_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Escalation Reason"
+          },
+          "investigation_deferred": {
+            "type": "boolean",
+            "title": "Investigation Deferred",
+            "default": false
+          },
+          "model_version": {
+            "type": "string",
+            "title": "Model Version"
+          },
+          "feature_version": {
+            "type": "string",
+            "title": "Feature Version"
+          },
+          "threshold_version": {
+            "type": "string",
+            "title": "Threshold Version"
+          },
+          "scoring_timestamp": {
+            "type": "string",
+            "title": "Scoring Timestamp"
+          },
+          "latency_ms": {
+            "type": "number",
+            "title": "Latency Ms"
+          }
+        },
+        "type": "object",
+        "required": [
+          "transaction_id",
+          "risk_score",
+          "risk_band",
+          "decision",
+          "escalation_required",
+          "model_version",
+          "feature_version",
+          "threshold_version",
+          "scoring_timestamp",
+          "latency_ms"
+        ],
+        "title": "DecisionRecord"
+      },
+      "GraphAvailability": {
+        "type": "string",
+        "enum": [
+          "graph_available",
+          "graph_partially_available",
+          "graph_unavailable_cold_start"
+        ],
+        "title": "GraphAvailability"
+      },
+      "GraphStatisticsView": {
+        "properties": {
+          "fan_in": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fan In"
+          },
+          "fan_out": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fan Out"
+          },
+          "cycles": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cycles"
+          }
+        },
+        "type": "object",
+        "title": "GraphStatisticsView"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "InvestigationResponse": {
+        "properties": {
+          "transaction_id": {
+            "type": "integer",
+            "title": "Transaction Id"
+          },
+          "attempt": {
+            "type": "integer",
+            "title": "Attempt"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "completed",
+              "failed"
+            ],
+            "title": "Status"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InvestigationView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error_message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "transaction_id",
+          "attempt",
+          "status"
+        ],
+        "title": "InvestigationResponse"
+      },
+      "InvestigationView": {
+        "properties": {
+          "investigation_id": {
+            "type": "string",
+            "title": "Investigation Id"
+          },
+          "transaction_id": {
+            "type": "integer",
+            "title": "Transaction Id"
+          },
+          "graph_risk_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Graph Risk Score"
+          },
+          "graph_availability": {
+            "$ref": "#/components/schemas/GraphAvailability"
+          },
+          "investigation_status": {
+            "type": "string",
+            "title": "Investigation Status"
+          },
+          "nodes_examined": {
+            "type": "integer",
+            "title": "Nodes Examined"
+          },
+          "edges_examined": {
+            "type": "integer",
+            "title": "Edges Examined"
+          },
+          "lookback_window": {
+            "type": "integer",
+            "title": "Lookback Window"
+          },
+          "max_hops": {
+            "type": "integer",
+            "title": "Max Hops"
+          },
+          "graph_statistics": {
+            "$ref": "#/components/schemas/GraphStatisticsView"
+          },
+          "suspicious_patterns": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Suspicious Patterns"
+          },
+          "relevant_counterparties": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Relevant Counterparties"
+          },
+          "model_version": {
+            "type": "string",
+            "title": "Model Version"
+          },
+          "processing_latency": {
+            "type": "number",
+            "title": "Processing Latency"
+          }
+        },
+        "type": "object",
+        "required": [
+          "investigation_id",
+          "transaction_id",
+          "graph_risk_score",
+          "graph_availability",
+          "investigation_status",
+          "nodes_examined",
+          "edges_examined",
+          "lookback_window",
+          "max_hops",
+          "graph_statistics",
+          "suspicious_patterns",
+          "relevant_counterparties",
+          "model_version",
+          "processing_latency"
+        ],
+        "title": "InvestigationView"
+      },
+      "ModelStatus": {
+        "properties": {
+          "loaded": {
+            "type": "boolean",
+            "title": "Loaded",
+            "default": false
+          },
+          "tabular": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TabularModelView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "threshold_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Threshold Source"
+          },
+          "graph_scorer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Graph Scorer"
+          }
+        },
+        "type": "object",
+        "title": "ModelStatus"
+      },
+      "ReplayMetrics": {
+        "properties": {
+          "received": {
+            "type": "integer",
+            "title": "Received",
+            "default": 0
+          },
+          "warmup": {
+            "type": "integer",
+            "title": "Warmup",
+            "default": 0
+          },
+          "scored": {
+            "type": "integer",
+            "title": "Scored",
+            "default": 0
+          },
+          "alerts": {
+            "type": "integer",
+            "title": "Alerts",
+            "default": 0
+          },
+          "escalated": {
+            "type": "integer",
+            "title": "Escalated",
+            "default": 0
+          },
+          "deferred": {
+            "type": "integer",
+            "title": "Deferred",
+            "default": 0
+          },
+          "investigations_completed": {
+            "type": "integer",
+            "title": "Investigations Completed",
+            "default": 0
+          },
+          "investigations_failed": {
+            "type": "integer",
+            "title": "Investigations Failed",
+            "default": 0
+          },
+          "persisted_decisions": {
+            "type": "integer",
+            "title": "Persisted Decisions",
+            "default": 0
+          },
+          "persisted_alerts": {
+            "type": "integer",
+            "title": "Persisted Alerts",
+            "default": 0
+          },
+          "published_messages": {
+            "type": "integer",
+            "title": "Published Messages",
+            "default": 0
+          },
+          "dropped_notifications": {
+            "type": "integer",
+            "title": "Dropped Notifications",
+            "default": 0
+          },
+          "subscribers": {
+            "type": "integer",
+            "title": "Subscribers",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "title": "ReplayMetrics"
+      },
+      "ReplayRequest": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "enum": [
+              "ibm",
+              "styx"
+            ],
+            "title": "Source",
+            "default": "ibm"
+          },
+          "max_events": {
+            "type": "integer",
+            "maximum": 10000.0,
+            "minimum": 1.0,
+            "title": "Max Events",
+            "default": 2000
+          }
+        },
+        "type": "object",
+        "title": "ReplayRequest"
+      },
+      "ReplayStatus": {
+        "properties": {
+          "active": {
+            "type": "boolean",
+            "title": "Active"
+          },
+          "processed_count": {
+            "type": "integer",
+            "title": "Processed Count"
+          },
+          "current_time": {
+            "type": "string",
+            "title": "Current Time"
+          },
+          "alerts_generated": {
+            "type": "integer",
+            "title": "Alerts Generated"
+          },
+          "run_id": {
+            "type": "string",
+            "title": "Run Id"
+          },
+          "phase": {
+            "type": "string",
+            "enum": [
+              "idle",
+              "preparing",
+              "running",
+              "completed",
+              "failed",
+              "cancelled"
+            ],
+            "title": "Phase"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "ibm",
+                  "styx"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          }
+        },
+        "type": "object",
+        "required": [
+          "active",
+          "processed_count",
+          "current_time",
+          "alerts_generated",
+          "run_id",
+          "phase"
+        ],
+        "title": "ReplayStatus"
+      },
+      "ScoredTransaction": {
+        "properties": {
+          "transaction": {
+            "$ref": "#/components/schemas/TransactionView"
+          },
+          "decision": {
+            "$ref": "#/components/schemas/DecisionRecord"
+          }
+        },
+        "type": "object",
+        "required": [
+          "transaction",
+          "decision"
+        ],
+        "title": "ScoredTransaction"
+      },
+      "TabularModelView": {
+        "properties": {
+          "family": {
+            "type": "string",
+            "title": "Family"
+          },
+          "model_version": {
+            "type": "string",
+            "title": "Model Version"
+          },
+          "feature_version": {
+            "type": "string",
+            "title": "Feature Version"
+          },
+          "n_features": {
+            "type": "integer",
+            "title": "N Features"
+          }
+        },
+        "type": "object",
+        "required": [
+          "family",
+          "model_version",
+          "feature_version",
+          "n_features"
+        ],
+        "title": "TabularModelView"
+      },
+      "TransactionPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ScoredTransaction"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "limit",
+          "offset"
+        ],
+        "title": "TransactionPage"
+      },
+      "TransactionView": {
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "title": "Event Id"
+          },
+          "transaction_id": {
+            "type": "integer",
+            "title": "Transaction Id"
+          },
+          "timestamp": {
+            "type": "string",
+            "title": "Timestamp"
+          },
+          "from_bank": {
+            "type": "string",
+            "title": "From Bank"
+          },
+          "from_account": {
+            "type": "string",
+            "title": "From Account"
+          },
+          "sender_id": {
+            "type": "string",
+            "title": "Sender Id"
+          },
+          "to_bank": {
+            "type": "string",
+            "title": "To Bank"
+          },
+          "to_account": {
+            "type": "string",
+            "title": "To Account"
+          },
+          "receiver_id": {
+            "type": "string",
+            "title": "Receiver Id"
+          },
+          "amount_paid": {
+            "type": "number",
+            "title": "Amount Paid"
+          },
+          "amount_paid_log": {
+            "type": "number",
+            "title": "Amount Paid Log"
+          },
+          "payment_currency": {
+            "type": "string",
+            "title": "Payment Currency"
+          },
+          "amount_received": {
+            "type": "number",
+            "title": "Amount Received"
+          },
+          "amount_received_log": {
+            "type": "number",
+            "title": "Amount Received Log"
+          },
+          "receiving_currency": {
+            "type": "string",
+            "title": "Receiving Currency"
+          },
+          "same_currency_amount_delta": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Same Currency Amount Delta"
+          },
+          "payment_format": {
+            "type": "string",
+            "title": "Payment Format"
+          },
+          "is_cross_bank": {
+            "type": "integer",
+            "title": "Is Cross Bank"
+          },
+          "is_currency_conversion": {
+            "type": "integer",
+            "title": "Is Currency Conversion"
+          },
+          "is_self_transfer": {
+            "type": "integer",
+            "title": "Is Self Transfer"
+          },
+          "hour": {
+            "type": "integer",
+            "title": "Hour"
+          },
+          "day_of_week": {
+            "type": "integer",
+            "title": "Day Of Week"
+          },
+          "day_of_month": {
+            "type": "integer",
+            "title": "Day Of Month"
+          }
+        },
+        "type": "object",
+        "required": [
+          "event_id",
+          "transaction_id",
+          "timestamp",
+          "from_bank",
+          "from_account",
+          "sender_id",
+          "to_bank",
+          "to_account",
+          "receiver_id",
+          "amount_paid",
+          "amount_paid_log",
+          "payment_currency",
+          "amount_received",
+          "amount_received_log",
+          "receiving_currency",
+          "payment_format",
+          "is_cross_bank",
+          "is_currency_conversion",
+          "is_self_transfer",
+          "hour",
+          "day_of_week",
+          "day_of_month"
+        ],
+        "title": "TransactionView"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}
