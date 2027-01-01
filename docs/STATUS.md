@@ -11,3 +11,4 @@
 - 2026-12-31 | Johan | J2, J8 | Exported verified Styx compatibility pack (10,365-row Parquet sample, 1k SSE captures, OpenAPI 3.1, REST/error samples, currency map; 2.6 MB) to fixtures/styx/ and docs/STYX_EXPORT.md.
 - 2027-01-01 | Ansh | A3: IBM and real Styx event sources verified; 10365 Parquet events, 1059 identical single/batch SSE events; 61 backend tests passed, 1 skipped.
 - 2027-01-01 | Ansh | A4: SQLite WAL storage, event bus and orchestrator verified; 4000 events received, 3877 decisions persisted, 61 investigations deferred and zero investigation failures; 110 backend tests passed.
+- 2027-01-01 | Ansh | A5: REST API, WebSocket, API contract and TypeScript generation verified; 4000 events received, 3877 decisions persisted, zero investigation failures; best-effort WebSocket drops documented; 144 backend and 11 frontend tests passed.

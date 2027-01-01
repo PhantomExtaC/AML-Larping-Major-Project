@@ -1,0 +1,68 @@
+{
+  "module": "platform",
+  "owner": "Ansh",
+  "card": "A5",
+  "date": "2027-01-01",
+  "branch": "ansh/A5-api-websocket",
+  "commit": "8fb95e924a8c218ed5d2045c3b083dc012fbaa13",
+  "commit_type": "implementation_commit",
+  "python_version": "3.13.17",
+  "sqlite_version": "3.50.4",
+  "node_version": "26.7.0",
+  "npm_version": "11.19.0",
+  "openapi_typescript_version": "7.13.0",
+  "environment": {
+    "numpy": "2.5.5",
+    "polars": "2.2.0",
+    "xgboost": "3.5.0",
+    "pydantic": "2.14.4",
+    "fastapi": "0.169.1",
+    "starlette": "1.11.2",
+    "httpx": "0.29.0",
+    "anyio": "4.16.0",
+    "pytest": "9.2.0",
+    "ruff": "0.17.8"
+  },
+  "datasets": [
+    "IBM AML HI-Small validation",
+    "Styx J2/J8 compatibility export"
+  ],
+  "model": "xgboost_f4_v1-a2547a92f4a2",
+  "feature_version": "f4_v1",
+  "threshold_source": "xgboost_fallback",
+  "graph_scorer": "NullScorer",
+  "events_per_source": 2000,
+  "received_events": 4000,
+  "warmup_events": 123,
+  "persisted_decisions": 3877,
+  "investigations_completed": 213,
+  "investigations_deferred": 62,
+  "investigations_failed": 0,
+  "backend_tests_passed": 144,
+  "frontend_tests_passed": 11,
+  "input_checksums": {
+    "research/models/baseline/xgboost_f4_v1/model.json": "a2547a92f4a2b81bccb4afe9a1d9c880d3926a10af76dff896564b12e20948a3",
+    "research/models/baseline/xgboost_f4_v1/feature_definition.json": "601d036cedd00aacb78c07da4b698a624c3758e2ccec67e12aaabfd58f676c90",
+    "backend/configs/risk_policy.yaml": "dbe7d60ab602618d89a52abbc2bba8cfe2a07e4513a876c5b547e5e55d523e0b",
+    "backend/configs/tabular_model.yaml": "ea0fbdcaeae8cebc799cc8859b8c12e0d091aef57f291b6f34dce65667d95069",
+    "backend/configs/investigation.yaml": "8ec3c67571d73b0d03f5f5491f6980e15c127d5eb04a3fbcc0bf764d246842ac",
+    "backend/configs/graph_model.yaml": "b36ee443b845ebf861e934a9e2df6336e3e20c07bacc84e31a716e719901686d",
+    "backend/core/schemas.py": "77c16c39c2e0ae737e81843557448e94c9550b4bdc505e45425927c19c8db0e2",
+    "fixtures/styx/currency_and_format_map.json": "220d5652f9a4b5c4b3e4cf1eabdb3866710b4439e20be6c41930ed5c07c335c3",
+    "fixtures/styx/styx_sample_v0/transactions.parquet": "2899170ffc9fb066c539de6b11ec9922460c5d3298c956d55d1f528dabd9e756",
+    "fixtures/styx/styx_sample_v0/truth.parquet": "c61f729f9893faac955bb364018536a85d70e4e9540ae3c4847afbdb2777d90e",
+    "docs/api_contract.md": "3eba900c5a89dbfb011061a7a71a06e356f798f01438fdf11e27dbcb5edf1d7c",
+    "docs/api_openapi.json": "a7c5d754a96b98a02ff855c221858e033757c724f9c645d9aa6a8fdb23e5994a",
+    "frontend/src/api/types.ts": "fafc872ab8a5fdb71fe9f90e08e9699272f2acfa516a37319fe8757ae12e1fb9"
+  },
+  "data_checksums": {
+    "data/processed/hi_small/modeling/splits/validation.parquet": "10bcc9c6d5903ddf2f37cdc0852a4c7cfff5ad27a2cc18a7f45df7c88eb38157",
+    "data/processed/hi_small/modeling/splits/train_snapshot.pkl": "da27ad286d71e3ab7d9e73760e4a10966134762c2b33bb20e42b434778272a93"
+  },
+  "files": {
+    "REPORT.md": "749de0c50476d974a9915ac6e61a7632182bbdb17bd037710464b6db0e6edd98",
+    "tables/a5_api_replay.csv": "4972d999f9ad23ad6110d3e613cae4c70f185fa6581eab7169ce711cf47492a2",
+    "runs/2027-01-01_a5_api.md": "6ceb67fa3e05fd0605fda57be173dcca14a6dc289bb8fd7094813589c7370fcc"
+  },
+  "file_checksum_source": "staged_git_blobs"
+}
