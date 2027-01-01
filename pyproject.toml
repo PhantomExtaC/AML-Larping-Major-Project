@@ -34,3 +34,4 @@ ignore_missing_imports = true
 addopts = "-v --tb=short"
 testpaths = ["backend/tests"]
 pythonpath = ["."]
+markers = ["data: needs local data artifacts"]

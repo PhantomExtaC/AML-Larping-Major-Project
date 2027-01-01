@@ -1,0 +1,104 @@
+{
+  "styx_git_commit": "8b4a4c66830c",
+  "styx_version": {
+    "generator_version": "0.1.0",
+    "git_commit": "d783af2c10e4",
+    "git_dirty": true,
+    "api_version": "1.0",
+    "kb_version": "0.1.0+63566658789b0529",
+    "kb_hash": "63566658789b052955a978f9a3e6c4e82aafb6a853bcd4c40442cb60f58f5499",
+    "research_stream_enabled": true
+  },
+  "profile_id": "ibm_aml_hi_small",
+  "sse_simulation_id": "sim_000001_02cccb19",
+  "sample_simulation_id": "sim_000002_8ea5e5b3",
+  "export_id": "exp_0001",
+  "zero_truth_keys_in_model_stream": true,
+  "forbidden_key_hits": [],
+  "coercion_query_http_status": 422,
+  "invalid_transition_http_status": 409,
+  "monotone_seq_ids": true,
+  "last_event_id_resume": {
+    "tested": true,
+    "http_status": 200,
+    "error": null,
+    "requested_last_event_id": "sim_000001_02cccb19:2",
+    "first_resumed_id": null,
+    "exact_continuation": false
+  },
+  "sse_summary": {
+    "events": {
+      "http_status": 200,
+      "frames": 3,
+      "error": null
+    },
+    "metrics": {
+      "http_status": 200,
+      "frames": 4,
+      "error": null
+    },
+    "transactions_batch": {
+      "http_status": 200,
+      "frames": 11,
+      "error": null
+    },
+    "transactions_single": {
+      "http_status": 200,
+      "frames": 1062,
+      "error": null
+    },
+    "research_batch": {
+      "http_status": 200,
+      "frames": 11,
+      "error": null
+    },
+    "research_single": {
+      "http_status": 200,
+      "frames": 1062,
+      "error": null
+    }
+  },
+  "downloaded_files": [
+    {
+      "file": "simulation_manifest.json",
+      "size_bytes": 1469,
+      "sha256": "d4377985b1cb6b11a78a879485f3dfbe8d5123a223b06045810391c309364651"
+    },
+    {
+      "file": "edges.parquet",
+      "size_bytes": 122461,
+      "sha256": "2306d951a898591021fbcb27cc6e1a52864c2f772c8c6724bab75d9e1e5a766e",
+      "header_sha_match": true,
+      "manifest_sha_match": true
+    },
+    {
+      "file": "scenarios.json",
+      "size_bytes": 41173,
+      "sha256": "33ae4c3277b7f74907daf1400187f3156214ecb52817639af683496c808822d8",
+      "header_sha_match": true,
+      "manifest_sha_match": true
+    },
+    {
+      "file": "transactions.parquet",
+      "size_bytes": 275817,
+      "sha256": "2899170ffc9fb066c539de6b11ec9922460c5d3298c956d55d1f528dabd9e756",
+      "header_sha_match": true,
+      "manifest_sha_match": true
+    },
+    {
+      "file": "truth.parquet",
+      "size_bytes": 43315,
+      "sha256": "c61f729f9893faac955bb364018536a85d70e4e9540ae3c4847afbdb2777d90e",
+      "header_sha_match": true,
+      "manifest_sha_match": true
+    }
+  ],
+  "manifest_row_counts": {
+    "transactions": 10365,
+    "truth": 10365,
+    "edges": 10365,
+    "accounts": 2884,
+    "banks": 30528
+  },
+  "dataset_sha256": "4bd4c1aff891e2d19c35af46316820d42fa83e72138b708e59f63b2fa23c166c"
+}

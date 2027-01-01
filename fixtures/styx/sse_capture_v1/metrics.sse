@@ -1,0 +1,18 @@
+retry: 3000
+
+event: metrics
+data: {"simulation_id":"sim_000001_02cccb19","state":"created","emitted_tx_count":0,"elapsed_wall_secs":0.0,"avg_tx_per_sec":0.0,"payment_format_counts":{},"currency_sent_counts":{},"series":[],"stream":{"model_frames_published":0,"research_frames_published":0,"transactions_emitted":0,"last_model_seq":0,"last_research_seq":0,"last_sim_epoch_secs":null,"ingress_queue_depth":0,"active_model_subscribers":2,"active_research_subscribers":2,"model_replay_frames":0,"model_replay_bytes":0,"research_replay_frames":0,"research_replay_bytes":0,"slow_consumer_disconnects":0,"slow_consumer_drops":0,"replay_hits":0,"replay_gaps":0},"research":{"normal_tx_count":0,"warmup_tx_count":0,"injected_tx_count":0,"achieved_prevalence":0.0,"total_scenarios":0,"active_or_planned_scenarios":0}}
+id: sim_000001_02cccb19:1
+
+event: metrics
+data: {"simulation_id":"sim_000001_02cccb19","state":"running","emitted_tx_count":0,"elapsed_wall_secs":0.047847871,"avg_tx_per_sec":0.0,"payment_format_counts":{},"currency_sent_counts":{},"series":[],"stream":{"model_frames_published":1,"research_frames_published":1,"transactions_emitted":0,"last_model_seq":1,"last_research_seq":1,"last_sim_epoch_secs":null,"ingress_queue_depth":0,"active_model_subscribers":2,"active_research_subscribers":3,"model_replay_frames":1,"model_replay_bytes":115,"research_replay_frames":1,"research_replay_bytes":115,"slow_consumer_disconnects":0,"slow_consumer_drops":0,"replay_hits":0,"replay_gaps":0},"research":{"normal_tx_count":0,"warmup_tx_count":0,"injected_tx_count":0,"achieved_prevalence":0.0,"total_scenarios":0,"active_or_planned_scenarios":0}}
+id: sim_000001_02cccb19:2
+
+event: metrics
+data: {"simulation_id":"sim_000001_02cccb19","state":"completed","emitted_tx_count":1059,"elapsed_wall_secs":0.296787907,"avg_tx_per_sec":3568.2046842966547,"current_sim_epoch_secs":1662850980,"payment_format_counts":{"ACH":134,"Bitcoin":47,"Cash":87,"Cheque":367,"Credit Card":298,"Reinvestment":89,"Wire":37},"currency_sent_counts":{"AUD":25,"BRL":8,"BTC":50,"CAD":26,"CHF":31,"CNY":39,"EUR":290,"GBP":16,"ILS":33,"INR":40,"JPY":22,"MXN":32,"RUB":45,"SAR":18,"USD":384},"series":[{"sim_epoch_secs":1662098100,"cumulative_txs":270,"batch_txs":270,"tx_per_sec":1014.4209823857933},{"sim_epoch_secs":1662391080,"cumulative_txs":557,"batch_txs":287,"tx_per_sec":2074.2017794737194},{"sim_epoch_secs":1662626040,"cumulative_txs":808,"batch_txs":251,"tx_per_sec":2978.1715469345813},{"sim_epoch_secs":1662849060,"cumulative_txs":1058,"batch_txs":250,"tx_per_sec":3866.0114111063695},{"sim_epoch_secs":1662850980,"cumulative_txs":1059,"batch_txs":1,"tx_per_sec":3839.308432006642}],"stream":{"model_frames_published":8,"research_frames_published":8,"transactions_emitted":1059,"last_model_seq":8,"last_research_seq":8,"last_sim_epoch_secs":1662850980,"ingress_queue_depth":0,"active_model_subscribers":0,"active_research_subscribers":0,"model_replay_frames":8,"model_replay_bytes":204248,"research_replay_frames":8,"research_replay_bytes":407576,"slow_consumer_disconnects":0,"slow_consumer_drops":0,"replay_hits":0,"replay_gaps":0},"research":{"normal_tx_count":1000,"warmup_tx_count":36,"injected_tx_count":23,"achieved_prevalence":0.021718602455146365,"total_scenarios":1,"active_or_planned_scenarios":0}}
+id: sim_000001_02cccb19:3
+
+event: stream_end
+data: {"seq":4,"final_state":"completed","total_emitted_txs":1059}
+id: sim_000001_02cccb19:4
+

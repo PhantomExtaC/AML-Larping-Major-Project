@@ -1,0 +1,5828 @@
+{
+  "components": {
+    "schemas": {
+      "AbortScenarioRequest": {
+        "additionalProperties": false,
+        "description": "Request payload for `POST /api/v1/simulations/{id}/scenarios/{scenario_id}/abort`.",
+        "properties": {
+          "reason": {
+            "description": "Optional diagnostic reason (recorded as `researcher_cancelled`).",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "AccountHistoryItemDto": {
+        "description": "One historical transaction row returned by `GET /api/v1/simulations/{id}/accounts/{account_id}`.",
+        "properties": {
+          "amount_received": {
+            "$ref": "#/components/schemas/MoneyDto",
+            "description": "Incoming payment leg (`D06`)."
+          },
+          "amount_sent": {
+            "$ref": "#/components/schemas/MoneyDto",
+            "description": "Outgoing payment leg (`D06`)."
+          },
+          "counterparty_account": {
+            "description": "Counterparty synthetic account ID.",
+            "type": "string"
+          },
+          "counterparty_bank": {
+            "description": "Counterparty synthetic bank ID.",
+            "type": "string"
+          },
+          "direction": {
+            "description": "Direction relative to the inspected account (`\"out\"`, `\"in\"`, or `\"self\"`).",
+            "type": "string"
+          },
+          "generation_source": {
+            "description": "Researcher-only provenance (`\"normal\"`, `\"warm_up\"`, `\"injected\"`). Omitted for Model callers.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "is_fraud": {
+            "description": "Researcher-only fraud label. Omitted for Model callers.",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "payment_format": {
+            "description": "Normalized payment format.",
+            "type": "string"
+          },
+          "scenario_id": {
+            "description": "Researcher-only scenario ID. Omitted for Model callers.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "timestamp_epoch": {
+            "description": "Simulated UTC epoch seconds.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "transaction_id": {
+            "description": "Canonical transaction ID (`TX-...`).",
+            "type": "string"
+          },
+          "typology_id": {
+            "description": "Researcher-only typology ID. Omitted for Model callers.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "transaction_id",
+          "timestamp_epoch",
+          "direction",
+          "counterparty_account",
+          "counterparty_bank",
+          "amount_sent",
+          "amount_received",
+          "payment_format"
+        ],
+        "type": "object"
+      },
+      "AccountInspectionResponse": {
+        "description": "Response payload for `GET /api/v1/simulations/{id}/accounts/{account_id}`.",
+        "properties": {
+          "account_id": {
+            "description": "Canonical inspected account ID (`ACC-...`).",
+            "type": "string"
+          },
+          "first_seen_epoch": {
+            "description": "First observed UTC epoch seconds.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "home_bank": {
+            "description": "Static home synthetic bank ID (`BNK-...`).",
+            "type": "string"
+          },
+          "in_degree": {
+            "description": "Incoming transaction count.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "last_seen_epoch": {
+            "description": "Latest observed UTC epoch seconds.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "out_degree": {
+            "description": "Outgoing transaction count.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "recent_transactions": {
+            "description": "Bounded recent transactions involving this account (newest first).",
+            "items": {
+              "$ref": "#/components/schemas/AccountHistoryItemDto"
+            },
+            "type": "array"
+          },
+          "research": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/AccountResearchInfoDto",
+                "description": "Researcher-only memberships and truth counters (omitted unless `D17` research access holds)."
+              }
+            ]
+          },
+          "simulation_id": {
+            "description": "Owning simulation ID.",
+            "type": "string"
+          },
+          "total_received_minor": {
+            "description": "Cumulative received minor units.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "total_sent_minor": {
+            "description": "Cumulative sent minor units.",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "simulation_id",
+          "account_id",
+          "home_bank",
+          "out_degree",
+          "in_degree",
+          "total_sent_minor",
+          "total_received_minor",
+          "first_seen_epoch",
+          "last_seen_epoch",
+          "recent_transactions"
+        ],
+        "type": "object"
+      },
+      "AccountResearchInfoDto": {
+        "description": "Researcher-only ground-truth account summary (`D17`).",
+        "properties": {
+          "classification": {
+            "description": "Highest observed provenance classification (`\"normal\"`, `\"warm_up\"`, `\"injected\"`).",
+            "type": "string"
+          },
+          "injected_tx_count": {
+            "description": "Number of injected fraud transactions involving this account.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "is_fresh": {
+            "description": "`true` if minted from the fresh account reserve.",
+            "type": "boolean"
+          },
+          "scenario_memberships": {
+            "description": "Scenarios in which this account participates.",
+            "items": {
+              "$ref": "#/components/schemas/AccountScenarioMembershipDto"
+            },
+            "type": "array"
+          },
+          "warmup_tx_count": {
+            "description": "Number of warm-up transactions involving this account.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "classification",
+          "is_fresh",
+          "injected_tx_count",
+          "warmup_tx_count",
+          "scenario_memberships"
+        ],
+        "type": "object"
+      },
+      "AccountScenarioMembershipDto": {
+        "description": "Researcher-only scenario membership record on an inspected account (`D17`).",
+        "properties": {
+          "is_fresh": {
+            "description": "`true` if minted from fresh reserve.",
+            "type": "boolean"
+          },
+          "role_id": {
+            "description": "Assigned template role (e.g., `\"originator\"`, `\"mule\"`).",
+            "type": "string"
+          },
+          "scenario_id": {
+            "description": "Canonical scenario ID (`SCN-...`).",
+            "type": "string"
+          },
+          "state": {
+            "description": "Current lifecycle state (`planned`, `active`, `completed`, `aborted`).",
+            "type": "string"
+          },
+          "template_id": {
+            "description": "Source template ID (`TPL-...`).",
+            "type": "string"
+          },
+          "typology_id": {
+            "description": "Owning typology ID (`TYP-...`).",
+            "type": "string"
+          },
+          "warmup_tx_count": {
+            "description": "Planned warm-up pre-history transaction count.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "scenario_id",
+          "template_id",
+          "typology_id",
+          "role_id",
+          "state",
+          "is_fresh",
+          "warmup_tx_count"
+        ],
+        "type": "object"
+      },
+      "CategoryComparisonDto": {
+        "description": "One categorical share comparison row (payment format or currency).",
+        "properties": {
+          "generated_count": {
+            "description": "Generated window raw transaction count.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "generated_share": {
+            "description": "Generated window probability share in `[0, 1]`.",
+            "format": "double",
+            "type": "number"
+          },
+          "label": {
+            "description": "Category code (e.g., `\"ACH\"`, `\"USD\"`).",
+            "type": "string"
+          },
+          "reference_share": {
+            "description": "Reference baseline probability share in `[0, 1]`.",
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "label",
+          "reference_share",
+          "generated_share",
+          "generated_count"
+        ],
+        "type": "object"
+      },
+      "CreateProfileJobRequest": {
+        "additionalProperties": false,
+        "description": "Request payload for `POST /api/v1/profiles/jobs`.",
+        "properties": {
+          "companion_dir": {
+            "description": "Optional raw companion directory override.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "dataset_id": {
+            "description": "Registered `dataset_id` to profile.",
+            "type": "string"
+          },
+          "profile_config_path": {
+            "description": "Optional path to a `configs/profile.toml` override (uses `ProfileConfig::default()` if omitted).",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "profile_id": {
+            "description": "Destination profile slug under `profiles_dir` (`[a-zA-Z0-9_-]{1,64}`).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "dataset_id",
+          "profile_id"
+        ],
+        "type": "object"
+      },
+      "CreateSimulationRequest": {
+        "additionalProperties": false,
+        "description": "Request payload for `POST /api/v1/simulations`.",
+        "properties": {
+          "adapter_config": {
+            "description": "Path to the dataset adapter TOML file defining currencies and payment formats.",
+            "type": "string"
+          },
+          "export_csv": {
+            "description": "Also emit optional CSV files when exporting (default `false`).",
+            "type": "boolean"
+          },
+          "fraud": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FraudSimConfig",
+                "description": "Optional fraud injection configuration (`None` or `enabled: false` = normal-only baseline)."
+              }
+            ]
+          },
+          "generator": {
+            "$ref": "#/components/schemas/GeneratorSimConfig",
+            "description": "Normal-population generator settings."
+          },
+          "persist_on_complete": {
+            "description": "Automatically export Parquet + `simulation_manifest.json` on completion (default `true`).",
+            "type": "boolean"
+          },
+          "profile_dir": {
+            "description": "Explicit filesystem path to a fitted profile directory (alternative to `profile_id`).",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "profile_id": {
+            "description": "Profile slug inside server `profiles_dir` (or explicit `profile_dir` path if omitted).",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "seeds": {
+            "$ref": "#/components/schemas/SimSeedsRequest",
+            "description": "Domain-separated seeds."
+          },
+          "stream": {
+            "$ref": "#/components/schemas/StreamSimConfig",
+            "description": "Stream pacing & replay settings."
+          }
+        },
+        "required": [
+          "adapter_config",
+          "seeds",
+          "generator"
+        ],
+        "type": "object"
+      },
+      "DatasetRecord": {
+        "description": "Registered dataset metadata returned by `GET` / `POST /api/v1/datasets`.",
+        "properties": {
+          "adapter_config_hash": {
+            "description": "Canonical SHA-256 of the validated adapter TOML configuration (`D27`).",
+            "type": "string"
+          },
+          "adapter_config_path": {
+            "description": "Path to validated adapter TOML file.",
+            "type": "string"
+          },
+          "companion_dir": {
+            "description": "Optional companion directory.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "dataset_id": {
+            "description": "Unique dataset identifier.",
+            "type": "string"
+          },
+          "description": {
+            "description": "Human-readable description.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "processed_dir": {
+            "description": "Optional processed Parquet directory.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "raw_csv_path": {
+            "description": "Optional raw CSV path.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "registered_at_utc": {
+            "description": "UTC registration timestamp (RFC 3339).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "dataset_id",
+          "adapter_config_path",
+          "adapter_config_hash",
+          "registered_at_utc"
+        ],
+        "type": "object"
+      },
+      "DistributionEffectSizesDto": {
+        "description": "Server-computed `D09` effect-size diagnostics (zero p-values).",
+        "properties": {
+          "amount_log_ks_d": {
+            "description": "Max absolute CDF gap over the 64-bin log-amount histogram.",
+            "format": "double",
+            "type": "number"
+          },
+          "cross_currency_rate_gap": {
+            "description": "Absolute gap in cross-currency transaction rate (`|gen - ref|`).",
+            "format": "double",
+            "type": "number"
+          },
+          "currency_jsd_bits": {
+            "description": "Base-2 Jensen\u2013Shannon divergence in bits for sent currencies.",
+            "format": "double",
+            "type": "number"
+          },
+          "diurnal_jsd_bits": {
+            "description": "Base-2 Jensen\u2013Shannon divergence in bits for 24-hour UTC diurnal shares.",
+            "format": "double",
+            "type": "number"
+          },
+          "format_jsd_bits": {
+            "description": "Base-2 Jensen\u2013Shannon divergence in bits for payment formats.",
+            "format": "double",
+            "type": "number"
+          },
+          "same_bank_rate_gap": {
+            "description": "Absolute gap in same-bank transaction rate (`|gen - ref|`).",
+            "format": "double",
+            "type": "number"
+          },
+          "self_loop_rate_gap": {
+            "description": "Absolute gap in self-loop transaction rate (`|gen - ref|`).",
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "amount_log_ks_d",
+          "format_jsd_bits",
+          "currency_jsd_bits",
+          "diurnal_jsd_bits",
+          "self_loop_rate_gap",
+          "same_bank_rate_gap",
+          "cross_currency_rate_gap"
+        ],
+        "type": "object"
+      },
+      "DistributionStratumDto": {
+        "description": "Active stratum filter reflected back in [`SimulationDistributionsResponse`].",
+        "properties": {
+          "currency": {
+            "description": "Optional filtered currency code.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "payment_format": {
+            "description": "Optional filtered payment format.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "DistributionWindow": {
+        "description": "Window selector for `GET /api/v1/simulations/{id}/distributions`.",
+        "enum": [
+          "all",
+          "6h",
+          "24h",
+          "72h"
+        ],
+        "type": "string"
+      },
+      "DiurnalComparisonDto": {
+        "description": "24-hour UTC diurnal intensity comparison.",
+        "properties": {
+          "generated_shares": {
+            "description": "Generated window hourly probability shares (`24` values).",
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "hours": {
+            "description": "UTC hours `0..24`.",
+            "items": {
+              "format": "int32",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "reference_shares": {
+            "description": "Reference baseline hourly probability shares (`24` values).",
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "hours",
+          "reference_shares",
+          "generated_shares"
+        ],
+        "type": "object"
+      },
+      "ExportFileDigestDto": {
+        "description": "File digest summary included inside [`ExportJobRecord`].",
+        "properties": {
+          "sha256": {
+            "description": "Lowercase hex SHA-256 digest.",
+            "type": "string"
+          },
+          "size_bytes": {
+            "description": "Byte length on disk.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "sha256",
+          "size_bytes"
+        ],
+        "type": "object"
+      },
+      "ExportJobRecord": {
+        "description": "Export job status & deterministic manifest summary (`POST`/`GET /api/v1/simulations/{id}/export`).",
+        "properties": {
+          "created_at_utc": {
+            "description": "UTC creation timestamp.",
+            "type": "string"
+          },
+          "dataset_sha256": {
+            "description": "Composite deterministic `dataset_sha256` across all exported data files.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "error": {
+            "description": "Error message if `status == \"failed\"`.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "export_id": {
+            "description": "Export job identifier (`exp_<seq>`).",
+            "type": "string"
+          },
+          "files": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ExportFileDigestDto"
+            },
+            "description": "Per-file SHA-256 digests & sizes (`transactions.parquet`, `truth.parquet`, `edges.parquet`, ...).",
+            "propertyNames": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "finished_at_utc": {
+            "description": "UTC completion timestamp.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "manifest_simulation_id": {
+            "description": "Deterministic manifest simulation ID (`SimulationManifest.simulation_id`).",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "output_dir": {
+            "description": "Export directory path containing Parquet files and `simulation_manifest.json`.",
+            "type": "string"
+          },
+          "simulation_id": {
+            "description": "Owning API simulation ID.",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ExportJobStatus",
+            "description": "Job status."
+          },
+          "transaction_rows": {
+            "description": "Exported transaction row count.",
+            "format": "int64",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "export_id",
+          "simulation_id",
+          "status",
+          "output_dir",
+          "created_at_utc"
+        ],
+        "type": "object"
+      },
+      "ExportJobStatus": {
+        "description": "Lifecycle state of an export job.",
+        "enum": [
+          "running",
+          "completed",
+          "failed"
+        ],
+        "type": "string"
+      },
+      "FieldError": {
+        "description": "Structured per-field validation diagnostic included inside [`ProblemDetail::errors`].",
+        "properties": {
+          "pointer": {
+            "description": "JSON Pointer or KB record/invariant identifier (e.g., `\"/raw_csv_path\"` or `\"INV-KB-10\"`).",
+            "type": "string"
+          },
+          "reason": {
+            "description": "Human-readable reason describing the validation failure.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pointer",
+          "reason"
+        ],
+        "type": "object"
+      },
+      "FraudRateDto": {
+        "description": "Fraud rate specification for `Random` mode.",
+        "oneOf": [
+          {
+            "description": "Target fraction of final transactions labeled `is_fraud = true` (`0.0 < prevalence < 0.5`).",
+            "properties": {
+              "kind": {
+                "enum": [
+                  "target_fraud_fraction"
+                ],
+                "type": "string"
+              },
+              "prevalence": {
+                "description": "Target prevalence fraction (e.g., `0.01` = 1%).",
+                "format": "double",
+                "type": "number"
+              }
+            },
+            "required": [
+              "prevalence",
+              "kind"
+            ],
+            "type": "object"
+          },
+          {
+            "description": "Average scenarios per simulated hour (`> 0.0`).",
+            "properties": {
+              "kind": {
+                "enum": [
+                  "scenarios_per_hour"
+                ],
+                "type": "string"
+              },
+              "rate_per_hour": {
+                "description": "Scenario arrival intensity per simulated hour.",
+                "format": "double",
+                "type": "number"
+              }
+            },
+            "required": [
+              "rate_per_hour",
+              "kind"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "FraudSimConfig": {
+        "additionalProperties": false,
+        "description": "Fraud injection configuration section inside `CreateSimulationRequest`.",
+        "properties": {
+          "allow_draft_templates": {
+            "description": "Allow `draft` scenario templates (default `false`).",
+            "type": "boolean"
+          },
+          "burst_count": {
+            "description": "Number of scenarios in the burst cluster (required for `burst`, `>= 1`).",
+            "format": "int32",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "burst_end_epoch_secs": {
+            "description": "Burst window end UTC epoch seconds (required for `burst`).",
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "burst_start_epoch_secs": {
+            "description": "Burst window start UTC epoch seconds (required for `burst`).",
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "enabled": {
+            "description": "Master switch enabling fraud injection (`false` = normal-only baseline).",
+            "type": "boolean"
+          },
+          "event_rules": {
+            "description": "Optional EventBased rules (JSON AST matching `styx_fraud::EventTriggerRule`).",
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "mode": {
+            "description": "Injection mode: `\"random\"`, `\"scheduled\"`, `\"event_based\"`, `\"researcher_controlled\"`,\n`\"burst\"`, or `\"continuous_background\"`.",
+            "type": "string"
+          },
+          "prevalence_tolerance_rel": {
+            "description": "Relative prevalence tolerance (default `0.05` = \u00b15%).",
+            "format": "double",
+            "type": "number"
+          },
+          "rate": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FraudRateDto",
+                "description": "Rate specification (required for `random`; forbidden for `researcher_controlled`)."
+              }
+            ]
+          },
+          "scenarios_per_hour": {
+            "description": "Scenarios per simulated hour (required for `continuous_background`, `> 0.0`).",
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "schedule": {
+            "description": "Explicit scheduled entries (required for `scheduled`).",
+            "items": {
+              "$ref": "#/components/schemas/ScheduledScenarioDto"
+            },
+            "type": "array"
+          },
+          "template_weights": {
+            "additionalProperties": {
+              "format": "double",
+              "type": "number"
+            },
+            "description": "Optional explicit template mixture weights (`template_id -> weight > 0`).",
+            "propertyNames": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "warmup_override": {
+            "description": "Fresh-account warm-up policy (`\"enabled\"` default, or `\"disabled\"` for cold-start ablation).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "enabled"
+        ],
+        "type": "object"
+      },
+      "GapPolicyParam": {
+        "description": "API query wrapper for [`GapPolicy`] deriving OpenAPI schema.",
+        "enum": [
+          "notify",
+          "reject"
+        ],
+        "type": "string"
+      },
+      "GeneratorSimConfig": {
+        "additionalProperties": false,
+        "description": "Generator tuning parameters for `POST /api/v1/simulations`.",
+        "properties": {
+          "amount_jitter_scale": {
+            "description": "Intra-bin log-space jitter scale in `[0.0, 1.0]` (default `0.25`).",
+            "format": "double",
+            "type": "number"
+          },
+          "batch_size": {
+            "description": "Transactions per emitted normal batch (default `2_000`).",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "horizon_secs": {
+            "description": "Optional simulation horizon override in seconds.",
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "num_threads": {
+            "description": "Worker threads for index-partitioned Stage A synthesis (default `2`).",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "preference_affinity": {
+            "description": "Account preference affinity in `[0.0, 1.0]` (default `0.70`).",
+            "format": "double",
+            "type": "number"
+          },
+          "scaling_exponent": {
+            "description": "Heaps' sublinear population scaling exponent (default `0.85`).",
+            "format": "double",
+            "type": "number"
+          },
+          "target_tx_count": {
+            "description": "Total normal-population transactions to synthesize (`>= 1`).",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "target_tx_count"
+        ],
+        "type": "object"
+      },
+      "GraphEdgeDto": {
+        "description": "Model-visible aggregated directed edge inside [`SimulationGraphResponse`].",
+        "properties": {
+          "injected_tx_count": {
+            "description": "Researcher-only count of injected fraud transactions on this edge.",
+            "format": "int64",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "last_seen_epoch": {
+            "description": "Latest simulated UTC epoch seconds observed on this directed pair.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "scenario_ids": {
+            "description": "Researcher-only scenario IDs traversing this edge.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "source": {
+            "description": "Originating synthetic account ID.",
+            "type": "string"
+          },
+          "target": {
+            "description": "Destination synthetic account ID.",
+            "type": "string"
+          },
+          "total_minor": {
+            "description": "Aggregated sent minor units along `(source -> target)`.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "tx_count": {
+            "description": "Total transactions along `(source -> target)`.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "typology_ids": {
+            "description": "Researcher-only typology IDs traversing this edge.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "warmup_tx_count": {
+            "description": "Researcher-only count of warm-up transactions on this edge.",
+            "format": "int64",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "source",
+          "target",
+          "tx_count",
+          "total_minor",
+          "last_seen_epoch"
+        ],
+        "type": "object"
+      },
+      "GraphFocus": {
+        "description": "Focus mode for `GET /api/v1/simulations/{id}/graph`.",
+        "enum": [
+          "top_hubs",
+          "account",
+          "scenario"
+        ],
+        "type": "string"
+      },
+      "GraphNodeDto": {
+        "description": "Model-visible node entry inside [`SimulationGraphResponse`] (research fields omitted when `!include_truth`).",
+        "properties": {
+          "classification": {
+            "description": "Researcher-only classification (`\"normal\"`, `\"warm_up\"`, `\"injected\"`). Omitted unless `include_truth=true`.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "home_bank": {
+            "description": "Home synthetic bank ID (`BNK-...`).",
+            "type": "string"
+          },
+          "id": {
+            "description": "Canonical synthetic account ID (`ACC-...`).",
+            "type": "string"
+          },
+          "in_degree": {
+            "description": "Incoming transaction count observed so far.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "is_fresh": {
+            "description": "Researcher-only flag indicating whether this account was minted from the fresh reserve.",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "last_seen_epoch": {
+            "description": "Latest simulated UTC epoch seconds involving this account.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "out_degree": {
+            "description": "Outgoing transaction count observed so far.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "scenario_ids": {
+            "description": "Researcher-only scenario IDs involving this account. Omitted unless `include_truth=true`.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "total_received_minor": {
+            "description": "Total incoming minor units across all currencies.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "total_sent_minor": {
+            "description": "Total outgoing minor units across all currencies.",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "home_bank",
+          "out_degree",
+          "in_degree",
+          "total_sent_minor",
+          "total_received_minor",
+          "last_seen_epoch"
+        ],
+        "type": "object"
+      },
+      "HealthResponse": {
+        "description": "Response payload for `GET /health`.",
+        "properties": {
+          "active_profile_jobs": {
+            "description": "Currently queued or running profiling jobs.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "active_simulations": {
+            "description": "Currently active (created, running, or paused) simulations.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "auth_enabled": {
+            "description": "Whether scoped bearer-token auth is active.",
+            "type": "boolean"
+          },
+          "research_stream_enabled": {
+            "description": "Whether research-facing endpoints are enabled (`D17`).",
+            "type": "boolean"
+          },
+          "status": {
+            "description": "Always `\"ok\"` when the server is ready to handle requests.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "active_profile_jobs",
+          "active_simulations",
+          "research_stream_enabled",
+          "auth_enabled"
+        ],
+        "type": "object"
+      },
+      "HeartbeatEventDto": {
+        "additionalProperties": false,
+        "description": "SSE `event: heartbeat` payload (emitted without `id:` so client resume cursor is preserved).",
+        "properties": {
+          "emitted_tx_count": {
+            "description": "Cumulative transactions emitted so far.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "server_time_utc": {
+            "description": "Current server wall-clock UTC time (RFC 3339).",
+            "type": "string"
+          },
+          "sim_epoch_secs": {
+            "description": "Latest simulated UTC epoch seconds emitted (if any).",
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "sim_id": {
+            "description": "Owning simulation identifier.",
+            "type": "string"
+          },
+          "state": {
+            "description": "Current lifecycle state.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sim_id",
+          "state",
+          "emitted_tx_count",
+          "server_time_utc"
+        ],
+        "type": "object"
+      },
+      "InjectScenarioRequest": {
+        "additionalProperties": false,
+        "description": "Request payload for `POST /api/v1/simulations/{id}/scenarios` (Mode 4 inject/schedule).",
+        "properties": {
+          "parent_scenario_ref": {
+            "description": "Optional parent `ScenarioId` numeric value (`>= 1`) for nested scenarios.",
+            "format": "int64",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "template_id": {
+            "description": "Validated `ScenarioTemplate` ID (`TPL-*`).",
+            "type": "string"
+          },
+          "trigger_epoch_secs": {
+            "description": "Optional trigger UTC epoch seconds (`null` = schedule at next resolution-aligned tick).",
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "template_id"
+        ],
+        "type": "object"
+      },
+      "KbOverviewResponse": {
+        "description": "Pinned KB metadata and node count summary (`GET /api/v1/typologies/kb`).",
+        "properties": {
+          "counts": {
+            "additionalProperties": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "description": "Counts per KB node/edge kind.",
+            "propertyNames": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "kb_hash": {
+            "description": "Canonical 64-hex SHA-256 hash of the immutable pinned KB.",
+            "type": "string"
+          },
+          "kb_name": {
+            "description": "KB name from `manifest.yaml`.",
+            "type": "string"
+          },
+          "kb_version": {
+            "description": "SemVer from `manifest.yaml`.",
+            "type": "string"
+          },
+          "pinned_version": {
+            "description": "Pinned version tag (`\"<kb_version>+<kb_hash[0..16]>\"`).",
+            "type": "string"
+          },
+          "warning_count": {
+            "description": "Number of non-fatal warnings (`INV-KB-14-TODO`).",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "working_copy_bundle_count": {
+            "description": "Number of staged working-copy bundles currently in `kb_working_dir`.",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kb_name",
+          "kb_version",
+          "kb_hash",
+          "pinned_version",
+          "counts",
+          "warning_count",
+          "working_copy_bundle_count"
+        ],
+        "type": "object"
+      },
+      "LogAmountHistogramDto": {
+        "description": "Binned log-amount density comparison (`ln(major_amount)`).",
+        "properties": {
+          "bin_centers": {
+            "description": "`64` bin centers for `uPlot` x-axis alignment.",
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "bin_edges": {
+            "description": "`65` monotonically increasing bin boundary edges in natural-log major units.",
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "generated_density": {
+            "description": "Generated window normalized probability mass per bin (`sum == 1.0` when non-empty).",
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "injected_density": {
+            "description": "Researcher-only injected fraud bin mass (omitted unless `include_research_split=true`).",
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "normal_only_density": {
+            "description": "Researcher-only normal + warm-up bin mass (omitted unless `include_research_split=true`).",
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "reference_density": {
+            "description": "Reference baseline normalized probability mass per bin (`sum == 1.0`).",
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "bin_edges",
+          "bin_centers",
+          "reference_density",
+          "generated_density"
+        ],
+        "type": "object"
+      },
+      "MetricPointDto": {
+        "description": "Single downsampled time-series bucket for dashboard `uPlot` charts (`D18`).",
+        "properties": {
+          "batch_txs": {
+            "description": "Batch transaction count at this point.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "cumulative_txs": {
+            "description": "Cumulative emitted transactions at this point.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "sim_epoch_secs": {
+            "description": "Simulated UTC epoch seconds of this bucket.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "tx_per_sec": {
+            "description": "Wall-clock throughput estimate (tx/sec).",
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "sim_epoch_secs",
+          "cumulative_txs",
+          "batch_txs",
+          "tx_per_sec"
+        ],
+        "type": "object"
+      },
+      "ModelTxBatchEvent": {
+        "additionalProperties": false,
+        "description": "Model-facing SSE `event: tx_batch` payload (`docs/API.md` \u00a77.2).",
+        "properties": {
+          "seq": {
+            "description": "Strictly monotone model-stream sequence number.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "sim_epoch_secs": {
+            "description": "Latest simulated UTC epoch seconds covered by this batch.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "transactions": {
+            "description": "Ordered model-visible transactions (zero truth fields).",
+            "items": {
+              "$ref": "#/components/schemas/TransactionDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "seq",
+          "sim_epoch_secs",
+          "transactions"
+        ],
+        "type": "object"
+      },
+      "ModelTxSingleEvent": {
+        "additionalProperties": false,
+        "description": "Model-facing SSE `event: tx` payload (`framing=single`).",
+        "properties": {
+          "seq": {
+            "description": "Strictly monotone model-stream sequence number.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "transaction": {
+            "$ref": "#/components/schemas/TransactionDto",
+            "description": "Single model-visible transaction (zero truth fields)."
+          }
+        },
+        "required": [
+          "seq",
+          "transaction"
+        ],
+        "type": "object"
+      },
+      "MoneyDto": {
+        "additionalProperties": false,
+        "description": "Exact monetary value serialized without floats (`D06`).",
+        "properties": {
+          "currency": {
+            "description": "Registered currency code (e.g., `\"USD\"`).",
+            "type": "string"
+          },
+          "minor_units": {
+            "description": "Exact integer amount in currency minor units.",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "minor_units",
+          "currency"
+        ],
+        "type": "object"
+      },
+      "ProblemDetail": {
+        "description": "RFC 9457 `application/problem+json` payload returned for every `4xx` / `5xx` API response.",
+        "properties": {
+          "code": {
+            "description": "Machine-readable uppercase error code.",
+            "type": "string"
+          },
+          "detail": {
+            "description": "Human-readable diagnostic specific to this occurrence.",
+            "type": "string"
+          },
+          "errors": {
+            "description": "Optional structured validation / KB invariant issues.",
+            "items": {
+              "$ref": "#/components/schemas/FieldError"
+            },
+            "type": "array"
+          },
+          "instance": {
+            "description": "Request path where the error occurred (populated automatically by middleware).",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "request_id": {
+            "description": "Per-request correlation ID matching `X-Request-Id` (populated automatically by middleware).",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "state_transition": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/StateTransitionDetail",
+                "description": "Optional state-machine metadata for `409 INVALID_STATE_TRANSITION`."
+              }
+            ]
+          },
+          "status": {
+            "description": "HTTP status code.",
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "title": {
+            "description": "Short, stable summary of the problem type.",
+            "type": "string"
+          },
+          "type": {
+            "description": "Canonical Styx URN identifying the problem class (`urn:styx:problem:*`).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "detail",
+          "code"
+        ],
+        "type": "object"
+      },
+      "ProfileJobRecord": {
+        "description": "Async profile job status resource returned by `/api/v1/profiles/jobs`.",
+        "properties": {
+          "created_at_utc": {
+            "description": "UTC creation timestamp (RFC 3339).",
+            "type": "string"
+          },
+          "dataset_id": {
+            "description": "Source registered dataset identifier.",
+            "type": "string"
+          },
+          "error": {
+            "description": "Diagnostic error message (populated on `failed`).",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "finished_at_utc": {
+            "description": "UTC completion timestamp (if terminal).",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "job_id": {
+            "description": "Unique job identifier (`profjob_<seq>`).",
+            "type": "string"
+          },
+          "laundering_row_count": {
+            "description": "Laundering rows profiled (populated on `completed`).",
+            "format": "int64",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "normal_row_count": {
+            "description": "Normal rows profiled (populated on `completed`).",
+            "format": "int64",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "output_dir": {
+            "description": "Output profile directory path.",
+            "type": "string"
+          },
+          "profile_hash": {
+            "description": "Resulting normal profile content hash (populated on `completed`).",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "profile_id": {
+            "description": "Target profile identifier.",
+            "type": "string"
+          },
+          "started_at_utc": {
+            "description": "UTC start timestamp (if started).",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/ProfileJobStatus",
+            "description": "Current lifecycle status."
+          }
+        },
+        "required": [
+          "job_id",
+          "dataset_id",
+          "profile_id",
+          "status",
+          "output_dir",
+          "created_at_utc"
+        ],
+        "type": "object"
+      },
+      "ProfileJobStatus": {
+        "description": "Lifecycle state of an asynchronous profiling job.",
+        "enum": [
+          "queued",
+          "running",
+          "completed",
+          "failed",
+          "cancelled"
+        ],
+        "type": "string"
+      },
+      "ProfileSummary": {
+        "description": "Summary metadata for a fitted profile discovered in `profiles_dir`.",
+        "properties": {
+          "dataset_name": {
+            "description": "Dataset name recorded in `normal/profile.json`.",
+            "type": "string"
+          },
+          "laundering_row_count": {
+            "description": "Laundering rows profiled separately (if `laundering/laundering_profile.json` exists).",
+            "format": "int64",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "normal_row_count": {
+            "description": "Non-laundering rows profiled (`D08`).",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "path": {
+            "description": "Filesystem path to the profile root directory.",
+            "type": "string"
+          },
+          "profile_hash": {
+            "description": "Canonical SHA-256 content hash of the normal profile.",
+            "type": "string"
+          },
+          "profile_id": {
+            "description": "Directory slug identifying this profile.",
+            "type": "string"
+          },
+          "sidecar_count": {
+            "description": "Sidecar Parquet file count.",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "profile_id",
+          "path",
+          "dataset_name",
+          "profile_hash",
+          "normal_row_count",
+          "sidecar_count"
+        ],
+        "type": "object"
+      },
+      "RegisterDatasetRequest": {
+        "additionalProperties": false,
+        "description": "Request payload for `POST /api/v1/datasets`.",
+        "properties": {
+          "adapter_config_path": {
+            "description": "Path to a validated `styx-data` adapter TOML file.",
+            "type": "string"
+          },
+          "companion_dir": {
+            "description": "Optional raw companion directory (e.g., companion accounts/patterns files).",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "dataset_id": {
+            "description": "Stable slug identifier (`[a-zA-Z0-9_-]{1,64}`).",
+            "type": "string"
+          },
+          "description": {
+            "description": "Optional human-readable description.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "processed_dir": {
+            "description": "Path to an already-converted `styx-data` Parquet directory (`transactions.parquet` + `labels.parquet`).",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "raw_csv_path": {
+            "description": "Path to a raw CSV file (converted on demand if `processed_dir` is omitted).",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "dataset_id",
+          "adapter_config_path"
+        ],
+        "type": "object"
+      },
+      "ResearchBatchEvent": {
+        "description": "Research SSE `event: research_batch` payload.",
+        "properties": {
+          "records": {
+            "description": "Paired feature + truth records.",
+            "items": {
+              "$ref": "#/components/schemas/ResearchRecordDto"
+            },
+            "type": "array"
+          },
+          "seq": {
+            "description": "Research-stream sequence number.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "sim_epoch_secs": {
+            "description": "Latest simulated UTC epoch seconds covered by this batch.",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "seq",
+          "sim_epoch_secs",
+          "records"
+        ],
+        "type": "object"
+      },
+      "ResearchMetricsDto": {
+        "description": "Research-only metrics breakdown (included on `/metrics` ONLY when `D17` research mode + scope hold).",
+        "properties": {
+          "achieved_prevalence": {
+            "description": "Achieved fraud prevalence (`injected / total`).",
+            "format": "double",
+            "type": "number"
+          },
+          "active_or_planned_scenarios": {
+            "description": "Scenarios currently in `planned` or `active` state.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "injected_tx_count": {
+            "description": "Emitted `GenerationSource::Injected` (`is_fraud == true`) transactions.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "normal_tx_count": {
+            "description": "Emitted `GenerationSource::Normal` transactions.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "total_scenarios": {
+            "description": "Total recorded scenarios.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "warmup_tx_count": {
+            "description": "Emitted `GenerationSource::WarmUp` transactions.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "normal_tx_count",
+          "warmup_tx_count",
+          "injected_tx_count",
+          "achieved_prevalence",
+          "total_scenarios",
+          "active_or_planned_scenarios"
+        ],
+        "type": "object"
+      },
+      "ResearchRecordDto": {
+        "description": "Paired feature + ground-truth record emitted exclusively on `/stream/research`.",
+        "properties": {
+          "transaction": {
+            "$ref": "#/components/schemas/TransactionDto",
+            "description": "Model-visible transaction."
+          },
+          "truth": {
+            "$ref": "#/components/schemas/TransactionTruthDto",
+            "description": "Research-only ground truth."
+          }
+        },
+        "required": [
+          "transaction",
+          "truth"
+        ],
+        "type": "object"
+      },
+      "ResearchSingleEvent": {
+        "description": "Research SSE `event: research_tx` payload (`framing=single`).",
+        "properties": {
+          "record": {
+            "$ref": "#/components/schemas/ResearchRecordDto",
+            "description": "Single paired feature + truth record."
+          },
+          "seq": {
+            "description": "Research-stream sequence number.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "seq",
+          "record"
+        ],
+        "type": "object"
+      },
+      "RngReferenceDto": {
+        "description": "Deterministic RNG provenance DTO (`spec 4.5`).",
+        "properties": {
+          "counter_len": {
+            "description": "Counter steps consumed.",
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "counter_start": {
+            "description": "Starting block counter.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "domain": {
+            "description": "Named RNG domain (`\"Scenario\"`, etc.).",
+            "type": "string"
+          },
+          "substream_id": {
+            "description": "Substream identifier.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "domain",
+          "substream_id",
+          "counter_start",
+          "counter_len"
+        ],
+        "type": "object"
+      },
+      "ScenarioDetailDto": {
+        "description": "Full scenario detail returned by `GET /api/v1/simulations/{id}/scenarios/{scenario_id}` (`D17`).",
+        "properties": {
+          "abort_reason": {
+            "description": "Optional abort reason.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "fraud_tx_count": {
+            "description": "Realized injected fraud transactions.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "parent_scenario_ref": {
+            "description": "Optional parent scenario ID.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "participants": {
+            "description": "Assigned scenario participants across all roles.",
+            "items": {
+              "$ref": "#/components/schemas/ScenarioParticipantDto"
+            },
+            "type": "array"
+          },
+          "planned_at_epoch_secs": {
+            "description": "Planned trigger UTC epoch seconds.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "rng_reference": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/RngReferenceDto",
+                "description": "Deterministic RNG provenance reference (`D03`)."
+              }
+            ]
+          },
+          "sampled_params": {
+            "additionalProperties": {
+              "format": "double",
+              "type": "number"
+            },
+            "description": "Sampled stochastic behavioral parameters (`INV-KB-19`).",
+            "propertyNames": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "scenario_id": {
+            "description": "Canonical scenario ID (`SCN-000001`).",
+            "type": "string"
+          },
+          "scenario_num": {
+            "description": "Raw numeric scenario ID (`>= 1`).",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "state": {
+            "description": "Lifecycle status (`planned`, `active`, `completed`, `aborted`).",
+            "type": "string"
+          },
+          "template_id": {
+            "description": "Source `ScenarioTemplate` ID (`TPL-*`).",
+            "type": "string"
+          },
+          "typology_id": {
+            "description": "Owning typology ID (`TYP-*`).",
+            "type": "string"
+          },
+          "warmup_tx_count": {
+            "description": "Realized warm-up normal transactions.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "scenario_id",
+          "scenario_num",
+          "template_id",
+          "typology_id",
+          "state",
+          "planned_at_epoch_secs",
+          "fraud_tx_count",
+          "warmup_tx_count",
+          "participants",
+          "sampled_params"
+        ],
+        "type": "object"
+      },
+      "ScenarioLifecycleEventDto": {
+        "description": "Research SSE `event: scenario_event` payload (`docs/API.md` \u00a77.2).",
+        "properties": {
+          "detail": {
+            "description": "Optional detail or abort reason.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "event_kind": {
+            "description": "Lifecycle transition kind (`planned`, `activated`, `completed`, `aborted`).",
+            "type": "string"
+          },
+          "scenario_id": {
+            "description": "Canonical scenario ID (`SCN-...`).",
+            "type": "string"
+          },
+          "seq": {
+            "description": "Research-stream sequence number.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "sim_epoch_secs": {
+            "description": "Simulated UTC epoch seconds.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "template_id": {
+            "description": "Source template ID (`TPL-...`).",
+            "type": "string"
+          },
+          "typology_id": {
+            "description": "Owning typology ID (`TYP-...`).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "seq",
+          "event_kind",
+          "scenario_id",
+          "template_id",
+          "typology_id",
+          "sim_epoch_secs"
+        ],
+        "type": "object"
+      },
+      "ScenarioParticipantDto": {
+        "description": "Researcher-only scenario participant record (`GET /scenarios/{scenario_id}`, `D17`).",
+        "properties": {
+          "account_id": {
+            "description": "Canonical synthetic account ID (`ACC-...`).",
+            "type": "string"
+          },
+          "home_bank": {
+            "description": "Static home bank ID (`BNK-...`).",
+            "type": "string"
+          },
+          "is_fresh": {
+            "description": "`true` if drawn from the fresh account reserve.",
+            "type": "boolean"
+          },
+          "role_id": {
+            "description": "Template role name.",
+            "type": "string"
+          },
+          "warmup_tx_count": {
+            "description": "Planned warm-up pre-history transaction count.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "role_id",
+          "account_id",
+          "home_bank",
+          "is_fresh",
+          "warmup_tx_count"
+        ],
+        "type": "object"
+      },
+      "ScenarioSummaryDto": {
+        "description": "Research-facing scenario summary returned by `/api/v1/simulations/{id}/scenarios` (`D17`).",
+        "properties": {
+          "abort_reason": {
+            "description": "Optional abort reason (`researcher_cancelled`, `horizon_exceeded`, etc.).",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "fraud_tx_count": {
+            "description": "Realized injected fraud transactions for this scenario.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "parent_scenario_ref": {
+            "description": "Optional parent scenario ID.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "planned_at_epoch_secs": {
+            "description": "Planned trigger UTC epoch seconds.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "scenario_id": {
+            "description": "Canonical scenario ID (`SCN-000001`).",
+            "type": "string"
+          },
+          "scenario_num": {
+            "description": "Raw numeric scenario ID (`>= 1`).",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "state": {
+            "description": "Lifecycle status (`planned`, `active`, `completed`, `aborted`).",
+            "type": "string"
+          },
+          "template_id": {
+            "description": "Source `ScenarioTemplate` ID (`TPL-*`).",
+            "type": "string"
+          },
+          "typology_id": {
+            "description": "Owning typology ID (`TYP-*`).",
+            "type": "string"
+          },
+          "warmup_tx_count": {
+            "description": "Realized warm-up normal transactions for this scenario.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "scenario_id",
+          "scenario_num",
+          "template_id",
+          "typology_id",
+          "state",
+          "planned_at_epoch_secs",
+          "fraud_tx_count",
+          "warmup_tx_count"
+        ],
+        "type": "object"
+      },
+      "ScenarioTemplateSummaryDto": {
+        "description": "Concise scenario template summary for `GET /api/v1/templates`.",
+        "properties": {
+          "evidence_grade": {
+            "description": "Evidence grade.",
+            "type": "string"
+          },
+          "id": {
+            "description": "Immutable template ID (`TPL-*`).",
+            "type": "string"
+          },
+          "primitive": {
+            "description": "Structural primitive (`D26`).",
+            "type": "string"
+          },
+          "status": {
+            "description": "Lifecycle status.",
+            "type": "string"
+          },
+          "summary": {
+            "description": "Summary description.",
+            "type": "string"
+          },
+          "title": {
+            "description": "Human-readable title.",
+            "type": "string"
+          },
+          "typology_id": {
+            "description": "Owning typology ID (`TYP-*`).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "summary",
+          "typology_id",
+          "primitive",
+          "status",
+          "evidence_grade"
+        ],
+        "type": "object"
+      },
+      "ScheduledScenarioDto": {
+        "additionalProperties": false,
+        "description": "One scheduled scenario entry for `mode = \"scheduled\"`.",
+        "properties": {
+          "count": {
+            "description": "Number of instances to trigger (`>= 1`).",
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "template_id": {
+            "description": "Validated template ID (`TPL-*`).",
+            "type": "string"
+          },
+          "trigger_epoch_secs": {
+            "description": "Trigger timestamp in UTC epoch seconds (must align to profile resolution).",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "trigger_epoch_secs",
+          "template_id"
+        ],
+        "type": "object"
+      },
+      "SimSeedsRequest": {
+        "additionalProperties": false,
+        "description": "Domain-separated seeds supplied when creating a simulation (`D03`, `D11`).",
+        "properties": {
+          "behaviour": {
+            "description": "Master seed for `RngDomain::Behaviour` and `RngDomain::Ordering`.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "population": {
+            "description": "Master seed for `RngDomain::IdMint` and synthetic `AccountRegistry`.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "scenario": {
+            "description": "Optional master seed for `RngDomain::Scenario` (required when `fraud.enabled == true`).",
+            "format": "int64",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "population",
+          "behaviour"
+        ],
+        "type": "object"
+      },
+      "SimulationDistributionsResponse": {
+        "description": "Response payload for `GET /api/v1/simulations/{id}/distributions` (`D09`, `D18`).",
+        "properties": {
+          "as_of_tx_count": {
+            "description": "Total emitted transactions across the entire simulation so far.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "available_currencies": {
+            "description": "Distinct currencies registered in the reference profile.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "available_formats": {
+            "description": "Distinct payment formats registered in the reference profile.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "currencies": {
+            "description": "Sent currency share comparisons.",
+            "items": {
+              "$ref": "#/components/schemas/CategoryComparisonDto"
+            },
+            "type": "array"
+          },
+          "diurnal_24h": {
+            "$ref": "#/components/schemas/DiurnalComparisonDto",
+            "description": "24-hour UTC diurnal comparison."
+          },
+          "effect_sizes": {
+            "$ref": "#/components/schemas/DistributionEffectSizesDto",
+            "description": "Server-side `D09` effect-size comparisons."
+          },
+          "log_amount_bins": {
+            "$ref": "#/components/schemas/LogAmountHistogramDto",
+            "description": "64-bin log-amount histogram comparison."
+          },
+          "payment_formats": {
+            "description": "Payment format share comparisons.",
+            "items": {
+              "$ref": "#/components/schemas/CategoryComparisonDto"
+            },
+            "type": "array"
+          },
+          "simulation_id": {
+            "description": "Owning simulation ID.",
+            "type": "string"
+          },
+          "stratum": {
+            "$ref": "#/components/schemas/DistributionStratumDto",
+            "description": "Applied stratum filters."
+          },
+          "window": {
+            "description": "Active aggregation window (`\"all\"`, `\"6h\"`, `\"24h\"`, `\"72h\"`).",
+            "type": "string"
+          },
+          "window_end_epoch": {
+            "description": "Latest simulated UTC epoch included in the active window (if any).",
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "window_start_epoch": {
+            "description": "Earliest simulated UTC epoch included in the active window (if any).",
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "window_tx_count": {
+            "description": "Transactions matching the active window and stratum filter.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "simulation_id",
+          "as_of_tx_count",
+          "window",
+          "window_tx_count",
+          "stratum",
+          "available_currencies",
+          "available_formats",
+          "effect_sizes",
+          "log_amount_bins",
+          "diurnal_24h",
+          "payment_formats",
+          "currencies"
+        ],
+        "type": "object"
+      },
+      "SimulationGraphResponse": {
+        "description": "Response payload for `GET /api/v1/simulations/{id}/graph` (`D18`).",
+        "properties": {
+          "as_of_tx_count": {
+            "description": "Total emitted transactions reflected in this snapshot.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "edges": {
+            "description": "Bounded list of subgraph edges (all endpoints guaranteed present in `nodes`).",
+            "items": {
+              "$ref": "#/components/schemas/GraphEdgeDto"
+            },
+            "type": "array"
+          },
+          "focus": {
+            "description": "Focus mode used to construct this bounded subgraph.",
+            "type": "string"
+          },
+          "nodes": {
+            "description": "Bounded list of subgraph nodes.",
+            "items": {
+              "$ref": "#/components/schemas/GraphNodeDto"
+            },
+            "type": "array"
+          },
+          "simulation_id": {
+            "description": "Owning simulation ID.",
+            "type": "string"
+          },
+          "total_edges": {
+            "description": "Total unique directed `(source -> target)` pairs observed across the simulation.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "total_nodes": {
+            "description": "Total distinct accounts observed across the simulation.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "truncated": {
+            "description": "`true` when the returned subgraph was truncated to stay within `max_nodes`/`max_edges`.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "simulation_id",
+          "as_of_tx_count",
+          "focus",
+          "truncated",
+          "total_nodes",
+          "total_edges",
+          "nodes",
+          "edges"
+        ],
+        "type": "object"
+      },
+      "SimulationMetricsResponse": {
+        "description": "Server-side aggregated metrics response (`GET /api/v1/simulations/{id}/metrics`, `D18`).",
+        "properties": {
+          "avg_tx_per_sec": {
+            "description": "Average wall-clock throughput (tx/sec).",
+            "format": "double",
+            "type": "number"
+          },
+          "currency_sent_counts": {
+            "additionalProperties": {
+              "format": "int64",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "description": "Sent currency counts across emitted transactions.",
+            "propertyNames": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "current_sim_epoch_secs": {
+            "description": "Latest simulated UTC epoch seconds emitted.",
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "elapsed_wall_secs": {
+            "description": "Elapsed wall-clock seconds since `start`.",
+            "format": "double",
+            "type": "number"
+          },
+          "emitted_tx_count": {
+            "description": "Total transactions emitted.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "payment_format_counts": {
+            "additionalProperties": {
+              "format": "int64",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "description": "Payment format counts across emitted transactions.",
+            "propertyNames": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "research": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ResearchMetricsDto",
+                "description": "Research-only fraud/scenario breakdown (omitted when research mode disabled or caller lacks scope)."
+              }
+            ]
+          },
+          "series": {
+            "description": "Downsampled time-series buckets (capped at 240 points).",
+            "items": {
+              "$ref": "#/components/schemas/MetricPointDto"
+            },
+            "type": "array"
+          },
+          "simulation_id": {
+            "description": "Simulation ID.",
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/components/schemas/SimulationState",
+            "description": "Current lifecycle state."
+          },
+          "stream": {
+            "description": "Transport-layer bounded stream metrics snapshot.",
+            "type": "object"
+          }
+        },
+        "required": [
+          "simulation_id",
+          "state",
+          "emitted_tx_count",
+          "elapsed_wall_secs",
+          "avg_tx_per_sec",
+          "payment_format_counts",
+          "currency_sent_counts",
+          "series",
+          "stream"
+        ],
+        "type": "object"
+      },
+      "SimulationProgressDto": {
+        "description": "Progress counters surfaced on `GET /api/v1/simulations/{id}`.",
+        "properties": {
+          "active_model_subscribers": {
+            "description": "Currently connected model-facing SSE subscribers.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "active_research_subscribers": {
+            "description": "Currently connected research-facing SSE subscribers (`0` when research mode disabled).",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "current_sim_epoch_secs": {
+            "description": "Latest simulated UTC epoch seconds emitted (if started).",
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "emitted_tx_count": {
+            "description": "Total transactions emitted so far across all sources.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "horizon_end_epoch_secs": {
+            "description": "Simulation horizon end UTC epoch seconds.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "horizon_start_epoch_secs": {
+            "description": "Simulation horizon start UTC epoch seconds.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "target_normal_tx_count": {
+            "description": "Target normal-population transaction count configured for this run.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "emitted_tx_count",
+          "target_normal_tx_count",
+          "horizon_start_epoch_secs",
+          "horizon_end_epoch_secs",
+          "active_model_subscribers",
+          "active_research_subscribers"
+        ],
+        "type": "object"
+      },
+      "SimulationState": {
+        "description": "Finite simulation lifecycle state.",
+        "enum": [
+          "created",
+          "running",
+          "paused",
+          "stopped",
+          "completed",
+          "failed"
+        ],
+        "type": "string"
+      },
+      "SimulationStatusResponse": {
+        "description": "Complete status resource returned by simulation creation & lifecycle endpoints.",
+        "properties": {
+          "allowed_actions": {
+            "description": "Actions permitted from the current state.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "config_hash": {
+            "description": "Canonical SHA-256 of the simulation configuration.",
+            "type": "string"
+          },
+          "created_at_utc": {
+            "description": "UTC creation timestamp (RFC 3339).",
+            "type": "string"
+          },
+          "ended_at_utc": {
+            "description": "UTC terminal timestamp (if terminal).",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "error": {
+            "description": "Diagnostic failure detail when `state == \"failed\"`.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "fraud_enabled": {
+            "description": "Whether fraud injection is enabled for this run.",
+            "type": "boolean"
+          },
+          "kb_version": {
+            "description": "Pinned typology KB version tag (`\"<ver>+<hash16>\"` or `\"none\"`).",
+            "type": "string"
+          },
+          "latest_export_id": {
+            "description": "Latest completed export job ID (populated once exported).",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "profile_hash": {
+            "description": "SHA-256 of `normal/profile.json`.",
+            "type": "string"
+          },
+          "progress": {
+            "$ref": "#/components/schemas/SimulationProgressDto",
+            "description": "Progress and subscriber counts."
+          },
+          "seeds": {
+            "$ref": "#/components/schemas/SimSeedsRequest",
+            "description": "Domain-separated seeds owned by this simulation."
+          },
+          "simulation_id": {
+            "description": "API-scoped simulation identifier (`sim_<seq>_<hash8>`).",
+            "type": "string"
+          },
+          "speed_factor": {
+            "description": "Active stream speed factor (`null` = unthrottled `\"max\"`).",
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "started_at_utc": {
+            "description": "UTC start timestamp (if started).",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "state": {
+            "$ref": "#/components/schemas/SimulationState",
+            "description": "Current lifecycle state (`created`, `running`, `paused`, `stopped`, `completed`, `failed`)."
+          }
+        },
+        "required": [
+          "simulation_id",
+          "state",
+          "created_at_utc",
+          "config_hash",
+          "profile_hash",
+          "kb_version",
+          "seeds",
+          "fraud_enabled",
+          "progress",
+          "allowed_actions"
+        ],
+        "type": "object"
+      },
+      "SlowConsumerParam": {
+        "description": "API query wrapper for [`SlowConsumerPolicy`] deriving OpenAPI schema.",
+        "enum": [
+          "disconnect",
+          "drop_oldest"
+        ],
+        "type": "string"
+      },
+      "SpeedUpdateResponse": {
+        "description": "Response returned by `PATCH /api/v1/simulations/{id}/speed`.",
+        "properties": {
+          "effective_at_sim_epoch_secs": {
+            "description": "Latest simulated epoch seconds when the update took effect.",
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "simulation_id": {
+            "description": "Simulation ID.",
+            "type": "string"
+          },
+          "speed_factor": {
+            "description": "Newly applied speed factor (`null` = unthrottled `\"max\"`).",
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "simulation_id"
+        ],
+        "type": "object"
+      },
+      "SseFraming": {
+        "description": "SSE framing mode for transaction/research streams.",
+        "enum": [
+          "batch",
+          "single"
+        ],
+        "type": "string"
+      },
+      "StateChangedEventDto": {
+        "additionalProperties": false,
+        "description": "SSE `event: state_changed` payload.",
+        "properties": {
+          "from": {
+            "description": "Previous lifecycle state.",
+            "type": "string"
+          },
+          "reason": {
+            "description": "Optional human-readable transition reason.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "seq": {
+            "description": "Stream sequence number.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "to": {
+            "description": "New lifecycle state.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "seq",
+          "from",
+          "to"
+        ],
+        "type": "object"
+      },
+      "StateTransitionDetail": {
+        "description": "Structured state-machine diagnostic included on `409 INVALID_STATE_TRANSITION` (`INV-API-3`).",
+        "properties": {
+          "allowed_actions": {
+            "description": "Actions permitted from `current_state`.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "attempted_action": {
+            "description": "Action attempted by the caller.",
+            "type": "string"
+          },
+          "current_state": {
+            "description": "Current lifecycle state of the simulation.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "current_state",
+          "attempted_action",
+          "allowed_actions"
+        ],
+        "type": "object"
+      },
+      "StreamEndEventDto": {
+        "additionalProperties": false,
+        "description": "SSE `event: stream_end` payload.",
+        "properties": {
+          "final_state": {
+            "description": "Terminal state (`completed`, `stopped`, or `failed`).",
+            "type": "string"
+          },
+          "seq": {
+            "description": "Final stream sequence number.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "total_emitted_txs": {
+            "description": "Total transactions emitted across the simulation.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "seq",
+          "final_state",
+          "total_emitted_txs"
+        ],
+        "type": "object"
+      },
+      "StreamLaggedEventDto": {
+        "additionalProperties": false,
+        "description": "SSE `event: stream_lagged` payload (emitted without `id:` so client resume cursor is preserved).",
+        "properties": {
+          "action": {
+            "description": "`\"continue\"` or `\"disconnect\"`.",
+            "type": "string"
+          },
+          "first_available_seq": {
+            "description": "Earliest available sequence number.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "missed_frames": {
+            "description": "Number of skipped or dropped frames.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "requested_seq": {
+            "description": "Requested sequence number if caused by an evicted `Last-Event-ID`.",
+            "format": "int64",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "first_available_seq",
+          "missed_frames",
+          "action"
+        ],
+        "type": "object"
+      },
+      "StreamSimConfig": {
+        "additionalProperties": false,
+        "description": "Stream pacing & buffering configuration section inside `CreateSimulationRequest`.",
+        "properties": {
+          "enable_research_stream": {
+            "description": "Opt-in to enable the research SSE channel on this simulation (requires server `enable_research_stream = true`, `D17`).",
+            "type": "boolean"
+          },
+          "heartbeat_interval_secs": {
+            "description": "SSE keepalive heartbeat interval in seconds (default `15`).",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "replay_buffer_frames": {
+            "description": "Bounded replay ring-buffer frame capacity (default `1_024`).",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "speed_factor": {
+            "description": "Simulated seconds per wall-clock second (`null` = unthrottled `\"max\"`, `D15`).",
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "subscriber_queue_capacity": {
+            "description": "Optional per-subscriber bounded queue capacity in frames (default `128`, must be `>= 1`).",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "TransactionDto": {
+        "additionalProperties": false,
+        "description": "Model-visible canonical transaction DTO (`D05`, `INV-API-1`).\n\nClosed schema (`#[serde(deny_unknown_fields)]`) containing strictly the 9 observable\ntransaction attributes and zero ground-truth or scenario fields.",
+        "properties": {
+          "amount_received": {
+            "$ref": "#/components/schemas/MoneyDto",
+            "description": "Incoming payment leg (`D06`, `D07`)."
+          },
+          "amount_sent": {
+            "$ref": "#/components/schemas/MoneyDto",
+            "description": "Outgoing payment leg (`D06`, `D07`)."
+          },
+          "destination_account": {
+            "description": "Opaque synthetic receiving account ID.",
+            "type": "string"
+          },
+          "destination_bank": {
+            "description": "Opaque synthetic receiving bank ID.",
+            "type": "string"
+          },
+          "payment_format": {
+            "description": "Normalized payment format code.",
+            "type": "string"
+          },
+          "source_account": {
+            "description": "Opaque synthetic originating account ID (`ACC-00000001`).",
+            "type": "string"
+          },
+          "source_bank": {
+            "description": "Opaque synthetic originating bank ID (`BNK-000001`).",
+            "type": "string"
+          },
+          "timestamp_epoch": {
+            "description": "Naive UTC simulated timestamp in epoch seconds.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "transaction_id": {
+            "description": "Monotone opaque transaction identifier (`TX-000000000001`).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "transaction_id",
+          "timestamp_epoch",
+          "source_bank",
+          "source_account",
+          "destination_bank",
+          "destination_account",
+          "amount_sent",
+          "amount_received",
+          "payment_format"
+        ],
+        "type": "object"
+      },
+      "TransactionTruthDto": {
+        "description": "Research-only ground-truth DTO (`D05`, `D17`).",
+        "properties": {
+          "annotations": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Optional role/step/primitive research annotations.",
+            "propertyNames": {
+              "type": "string"
+            },
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "generation_source": {
+            "description": "Generation provenance (`normal`, `injected`, `warm_up`).",
+            "type": "string"
+          },
+          "injection_mode": {
+            "description": "Active injection mode.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "injection_timestamp_epoch": {
+            "description": "Trigger timestamp in UTC epoch seconds.",
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "is_fraud": {
+            "description": "Ground-truth laundering label.",
+            "type": "boolean"
+          },
+          "kb_version": {
+            "description": "Pinned typology KB version tag.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "parent_scenario_ref": {
+            "description": "Optional parent scenario ID.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "rng_reference": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/RngReferenceDto",
+                "description": "RNG provenance reference."
+              }
+            ]
+          },
+          "scenario_id": {
+            "description": "Scenario ID (present for injected/warm-up rows).",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "transaction_id": {
+            "description": "Foreign key matching `TransactionDto.transaction_id` 1:1 (`INV-S5`).",
+            "type": "string"
+          },
+          "typology_id": {
+            "description": "Typology ID (present for injected legs).",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "transaction_id",
+          "is_fraud",
+          "generation_source"
+        ],
+        "type": "object"
+      },
+      "TriggerExportRequest": {
+        "additionalProperties": false,
+        "description": "Request payload for `POST /api/v1/simulations/{id}/export`.",
+        "properties": {
+          "export_csv": {
+            "description": "Also emit CSV files alongside Parquet (defaults to simulation's `export_csv` setting).",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "TypologyDetailDto": {
+        "description": "Detailed typology view including linked graph records (`GET /api/v1/typologies/{typology_id}`).",
+        "properties": {
+          "claim_ids": {
+            "description": "Claim IDs whose `subject_id` is this typology.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "detection_objectives": {
+            "description": "Detection objectives.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "detection_rule_ids": {
+            "description": "Linked detection rule IDs (`DETECTED_BY` / `USED_BY`).",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "indicator_ids": {
+            "description": "Linked indicator IDs (`HAS_INDICATOR`).",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "pattern_ids": {
+            "description": "Linked transaction pattern IDs (`PRODUCES_PATTERN`).",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "red_flags": {
+            "description": "Observable red flags.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "template_ids": {
+            "description": "Linked scenario template IDs (`IMPLEMENTED_AS`).",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "typology": {
+            "$ref": "#/components/schemas/TypologySummaryDto",
+            "description": "Base typology summary."
+          }
+        },
+        "required": [
+          "typology",
+          "red_flags",
+          "detection_objectives",
+          "indicator_ids",
+          "pattern_ids",
+          "detection_rule_ids",
+          "template_ids",
+          "claim_ids"
+        ],
+        "type": "object"
+      },
+      "TypologySummaryDto": {
+        "description": "Concise typology summary for `GET /api/v1/typologies`.",
+        "properties": {
+          "aml_stage": {
+            "description": "AML lifecycle stage.",
+            "type": "string"
+          },
+          "evidence_grade": {
+            "description": "Evidence grade (`official_guidance`, `academic`, etc.).",
+            "type": "string"
+          },
+          "id": {
+            "description": "Immutable typology ID (`TYP-*`).",
+            "type": "string"
+          },
+          "last_reviewed": {
+            "description": "ISO-8601 `YYYY-MM-DD` last review date.",
+            "type": "string"
+          },
+          "status": {
+            "description": "Lifecycle status (`draft`, `reviewed`, `deprecated`).",
+            "type": "string"
+          },
+          "summary": {
+            "description": "Detection-oriented summary.",
+            "type": "string"
+          },
+          "tags": {
+            "description": "Associated tags.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "title": {
+            "description": "Human-readable title.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "summary",
+          "status",
+          "evidence_grade",
+          "aml_stage",
+          "last_reviewed",
+          "tags"
+        ],
+        "type": "object"
+      },
+      "UpdateSpeedRequest": {
+        "additionalProperties": false,
+        "description": "Request payload for `PATCH /api/v1/simulations/{id}/speed`.",
+        "properties": {
+          "speed_factor": {
+            "description": "New speed factor (`null` = unthrottled `\"max\"`, or finite `> 0.0`).",
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "UpsertWorkingCopyBundleRequest": {
+        "additionalProperties": false,
+        "description": "Request body for `PUT /api/v1/typologies/working-copy/bundles/{slug}`.",
+        "properties": {
+          "yaml_content": {
+            "description": "Raw YAML bundle content validated against the full pinned KB (`INV-KB-01..22`).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "yaml_content"
+        ],
+        "type": "object"
+      },
+      "VersionResponse": {
+        "description": "Response payload for `GET /version` and `GET /api/v1/version`.",
+        "properties": {
+          "api_version": {
+            "description": "HTTP API minor version (`\"1.0\"`).",
+            "type": "string"
+          },
+          "generator_version": {
+            "description": "Styx workspace generator SemVer.",
+            "type": "string"
+          },
+          "git_commit": {
+            "description": "Embedded Git commit hash.",
+            "type": "string"
+          },
+          "git_dirty": {
+            "description": "Whether uncommitted changes existed at build time.",
+            "type": "boolean"
+          },
+          "kb_hash": {
+            "description": "Full 64-char SHA-256 hash of the immutable pinned KB.",
+            "type": "string"
+          },
+          "kb_version": {
+            "description": "Pinned typology KB version tag (`\"<kb_version>+<kb_hash[0..16]>\"`).",
+            "type": "string"
+          },
+          "research_stream_enabled": {
+            "description": "Whether research-facing endpoints are enabled (`D17`).",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "generator_version",
+          "git_commit",
+          "git_dirty",
+          "api_version",
+          "kb_version",
+          "kb_hash",
+          "research_stream_enabled"
+        ],
+        "type": "object"
+      },
+      "WorkingCopyListResponse": {
+        "description": "Summary of staged bundles in `kb_working_dir` (`GET /api/v1/typologies/working-copy/bundles`).",
+        "properties": {
+          "bundles": {
+            "description": "Sorted list of staged working-copy bundle slugs.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "pinned_kb_hash": {
+            "description": "Unchanged SHA-256 hash of the immutable pinned KB.",
+            "type": "string"
+          },
+          "working_copy_kb_hash": {
+            "description": "Validated composite hash of `pinned KB + working copy`.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pinned_kb_hash",
+          "working_copy_kb_hash",
+          "bundles"
+        ],
+        "type": "object"
+      },
+      "WorkingCopyWriteResponse": {
+        "description": "Response returned after a controlled working-copy write (`PUT /api/v1/typologies/working-copy/bundles/{slug}`).",
+        "properties": {
+          "created": {
+            "description": "Whether this created a new working-copy bundle (`true`) or updated an existing one (`false`).",
+            "type": "boolean"
+          },
+          "pinned_kb_hash": {
+            "description": "Unchanged SHA-256 hash of the immutable pinned KB.",
+            "type": "string"
+          },
+          "slug": {
+            "description": "Staged bundle slug inside `kb_working_dir/bundles/{slug}/typology.yaml`.",
+            "type": "string"
+          },
+          "warning_count": {
+            "description": "Number of non-fatal warnings (`INV-KB-14-TODO`) on the validated composite KB.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "working_copy_kb_hash": {
+            "description": "Validated composite SHA-256 hash of `pinned KB + working copy`.",
+            "type": "string"
+          },
+          "written_at_utc": {
+            "description": "UTC write timestamp (RFC 3339).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "created",
+          "pinned_kb_hash",
+          "working_copy_kb_hash",
+          "warning_count",
+          "written_at_utc"
+        ],
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "description": "High-fidelity deterministic AML synthetic transaction simulator & fraud-injection API.",
+    "license": {
+      "identifier": "Apache-2.0",
+      "name": "Apache-2.0"
+    },
+    "title": "STYX PROTOCOL API",
+    "version": "1.0.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/v1/datasets": {
+      "get": {
+        "operationId": "list_datasets",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/DatasetRecord"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Registered datasets"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          }
+        },
+        "summary": "Lists all registered datasets in deterministic order.",
+        "tags": [
+          "datasets"
+        ]
+      },
+      "post": {
+        "operationId": "register_dataset",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterDatasetRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatasetRecord"
+                }
+              }
+            },
+            "description": "Dataset registered"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Malformed JSON"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Insufficient scope"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Dataset ID already registered"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Validation error"
+          }
+        },
+        "summary": "Registers a local raw CSV or converted Parquet dataset with a validated adapter config.",
+        "tags": [
+          "datasets"
+        ]
+      }
+    },
+    "/api/v1/datasets/{dataset_id}": {
+      "delete": {
+        "operationId": "delete_dataset",
+        "parameters": [
+          {
+            "description": "Registered dataset identifier",
+            "in": "path",
+            "name": "dataset_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Dataset unregistered"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Dataset not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Dataset in use by active profile job"
+          }
+        },
+        "summary": "Unregisters a dataset (rejected with `409` if referenced by an active profiling job).",
+        "tags": [
+          "datasets"
+        ]
+      },
+      "get": {
+        "operationId": "get_dataset",
+        "parameters": [
+          {
+            "description": "Registered dataset identifier",
+            "in": "path",
+            "name": "dataset_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatasetRecord"
+                }
+              }
+            },
+            "description": "Dataset metadata"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Dataset not found"
+          }
+        },
+        "summary": "Fetches metadata for a single registered dataset.",
+        "tags": [
+          "datasets"
+        ]
+      }
+    },
+    "/api/v1/profiles": {
+      "get": {
+        "operationId": "list_profiles",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ProfileSummary"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Fitted profiles"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          }
+        },
+        "summary": "Lists all discovered fitted profiles under `profiles_dir`.",
+        "tags": [
+          "profiles"
+        ]
+      }
+    },
+    "/api/v1/profiles/jobs": {
+      "get": {
+        "operationId": "list_profile_jobs",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ProfileJobRecord"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Profile jobs"
+          }
+        },
+        "summary": "Lists all profiling jobs and their current statuses.",
+        "tags": [
+          "profiles"
+        ]
+      },
+      "post": {
+        "operationId": "create_profile_job",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateProfileJobRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileJobRecord"
+                }
+              }
+            },
+            "description": "Profiling job accepted"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Referenced dataset not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Validation error"
+          }
+        },
+        "summary": "Launches an asynchronous profiling job over a registered dataset, returning `202 Accepted`.",
+        "tags": [
+          "profiles"
+        ]
+      }
+    },
+    "/api/v1/profiles/jobs/{job_id}": {
+      "get": {
+        "operationId": "get_profile_job",
+        "parameters": [
+          {
+            "description": "Profiling job identifier",
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileJobRecord"
+                }
+              }
+            },
+            "description": "Profile job status"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Profile job not found"
+          }
+        },
+        "summary": "Polls status and output metadata for a specific profiling job.",
+        "tags": [
+          "profiles"
+        ]
+      }
+    },
+    "/api/v1/profiles/{profile_id}": {
+      "get": {
+        "operationId": "get_profile",
+        "parameters": [
+          {
+            "description": "Profile directory slug",
+            "in": "path",
+            "name": "profile_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileSummary"
+                }
+              }
+            },
+            "description": "Profile summary"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Profile not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Invalid profile slug"
+          }
+        },
+        "summary": "Inspects metadata for a specific fitted profile.",
+        "tags": [
+          "profiles"
+        ]
+      }
+    },
+    "/api/v1/simulations": {
+      "get": {
+        "operationId": "list_simulations",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SimulationStatusResponse"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Managed simulations"
+          }
+        },
+        "summary": "Lists all simulations in deterministic `simulation_id` order.",
+        "tags": [
+          "simulations"
+        ]
+      },
+      "post": {
+        "operationId": "create_simulation",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSimulationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimulationStatusResponse"
+                }
+              }
+            },
+            "description": "Simulation created"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Research stream disabled or insufficient scope"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Idempotency key conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Incompatible configuration"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Concurrent simulation capacity exceeded"
+          }
+        },
+        "summary": "Creates and validates a new simulation in `created` state (supports `Idempotency-Key`).",
+        "tags": [
+          "simulations"
+        ]
+      }
+    },
+    "/api/v1/simulations/{id}": {
+      "delete": {
+        "operationId": "delete_simulation",
+        "parameters": [
+          {
+            "description": "Simulation identifier",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Simulation removed"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Simulation not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Simulation is active"
+          }
+        },
+        "summary": "Deletes a `created` or terminal simulation (`409` if `running` or `paused`).",
+        "tags": [
+          "simulations"
+        ]
+      },
+      "get": {
+        "operationId": "get_simulation",
+        "parameters": [
+          {
+            "description": "Simulation identifier",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimulationStatusResponse"
+                }
+              }
+            },
+            "description": "Simulation status"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Simulation not found"
+          }
+        },
+        "summary": "Fetches full lifecycle status, seeds, hashes, and progress for a simulation.",
+        "tags": [
+          "simulations"
+        ]
+      }
+    },
+    "/api/v1/simulations/{id}/accounts/{account_id}": {
+      "get": {
+        "operationId": "inspect_simulation_account",
+        "parameters": [
+          {
+            "description": "Simulation identifier",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Canonical synthetic account ID (ACC-...)",
+            "in": "path",
+            "name": "account_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Maximum recent transactions returned (`1..=100`, default `50`).",
+            "in": "path",
+            "name": "limit",
+            "required": true,
+            "schema": {
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountInspectionResponse"
+                }
+              }
+            },
+            "description": "Account inspection details"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Simulation or account not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Invalid limit query parameter"
+          }
+        },
+        "summary": "Inspects bounded account history and (when authorized per `D17`) scenario memberships.",
+        "tags": [
+          "simulations"
+        ]
+      }
+    },
+    "/api/v1/simulations/{id}/distributions": {
+      "get": {
+        "operationId": "get_simulation_distributions",
+        "parameters": [
+          {
+            "description": "Simulation identifier",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Aggregation window (`all`, `6h`, `24h`, `72h`; default `all`).",
+            "in": "path",
+            "name": "window",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/DistributionWindow"
+            }
+          },
+          {
+            "description": "Optional sent-currency stratum filter (e.g., `\"USD\"`).",
+            "in": "path",
+            "name": "currency",
+            "required": true,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "description": "Optional payment-format stratum filter (e.g., `\"ACH\"`).",
+            "in": "path",
+            "name": "payment_format",
+            "required": true,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "description": "Include separate normal vs. injected densities (`false` default; `true` requires `D17` research access).",
+            "in": "path",
+            "name": "include_research_split",
+            "required": true,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimulationDistributionsResponse"
+                }
+              }
+            },
+            "description": "Windowed reference-vs-generated distribution comparison"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Research split disabled or insufficient scope (D17)"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Simulation not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Invalid query parameter"
+          }
+        },
+        "summary": "Returns server-computed reference-vs-generated distribution comparisons & `D09` effect sizes.",
+        "tags": [
+          "simulations"
+        ]
+      }
+    },
+    "/api/v1/simulations/{id}/export": {
+      "post": {
+        "operationId": "trigger_simulation_export",
+        "parameters": [
+          {
+            "description": "Simulation identifier",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TriggerExportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExportJobRecord"
+                }
+              }
+            },
+            "description": "Existing completed export returned"
+          },
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExportJobRecord"
+                }
+              }
+            },
+            "description": "Export job started"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Simulation not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Simulation not yet stopped or completed"
+          }
+        },
+        "summary": "Triggers or returns the deterministic Parquet + manifest export for a completed/stopped simulation.",
+        "tags": [
+          "simulations"
+        ]
+      }
+    },
+    "/api/v1/simulations/{id}/export/{export_id}": {
+      "get": {
+        "operationId": "get_simulation_export",
+        "parameters": [
+          {
+            "description": "Simulation identifier",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Export job identifier",
+            "in": "path",
+            "name": "export_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExportJobRecord"
+                }
+              }
+            },
+            "description": "Export job status"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Simulation or export not found"
+          }
+        },
+        "summary": "Fetches status and manifest SHA-256 digests for a simulation export job.",
+        "tags": [
+          "simulations"
+        ]
+      }
+    },
+    "/api/v1/simulations/{id}/export/{export_id}/files/{filename}": {
+      "get": {
+        "description": "Enforces `D17` research gating on `truth.parquet`, `truth.csv`, and `scenarios.json`.",
+        "operationId": "download_simulation_export_file",
+        "parameters": [
+          {
+            "description": "Simulation identifier",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Export job identifier",
+            "in": "path",
+            "name": "export_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Manifest-listed artifact filename",
+            "in": "path",
+            "name": "filename",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/octet-stream": {}
+            },
+            "description": "Artifact binary/JSON download"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Invalid filename"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Research artifact access disabled or insufficient scope (D17)"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Simulation, export, or file not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Export not completed yet"
+          }
+        },
+        "summary": "Downloads an exported Parquet, CSV, or JSON manifest file in bounded `64 KiB` chunks.",
+        "tags": [
+          "simulations"
+        ]
+      }
+    },
+    "/api/v1/simulations/{id}/graph": {
+      "get": {
+        "operationId": "get_simulation_graph",
+        "parameters": [
+          {
+            "description": "Simulation identifier",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Subgraph focus mode (`top_hubs`, `account`, or `scenario`; default `top_hubs`).",
+            "in": "path",
+            "name": "focus",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/GraphFocus"
+            }
+          },
+          {
+            "description": "Anchor account ID when `focus=account`.",
+            "in": "path",
+            "name": "account_id",
+            "required": true,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "description": "Anchor scenario ID when `focus=scenario` (`D17` research-gated).",
+            "in": "path",
+            "name": "scenario_id",
+            "required": true,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "description": "Neighborhood expansion hops (`1..=2`, default `1`).",
+            "in": "path",
+            "name": "hops",
+            "required": true,
+            "schema": {
+              "format": "int32",
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          },
+          {
+            "description": "Maximum nodes returned (`1..=500`, default `300`).",
+            "in": "path",
+            "name": "max_nodes",
+            "required": true,
+            "schema": {
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          },
+          {
+            "description": "Maximum edges returned (`1..=2000`, default `1000`).",
+            "in": "path",
+            "name": "max_edges",
+            "required": true,
+            "schema": {
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          },
+          {
+            "description": "Include research-only node/edge classifications (`false` default; `true` requires `D17` research access).",
+            "in": "path",
+            "name": "include_truth",
+            "required": true,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimulationGraphResponse"
+                }
+              }
+            },
+            "description": "Bounded transaction subgraph"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Research graph focus/truth disabled or insufficient scope (D17)"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Simulation or anchor account not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Invalid graph query parameter"
+          }
+        },
+        "summary": "Returns a bounded server-side transaction subgraph snapshot for `sigma.js` (`D18`).",
+        "tags": [
+          "simulations"
+        ]
+      }
+    },
+    "/api/v1/simulations/{id}/metrics": {
+      "get": {
+        "operationId": "get_simulation_metrics",
+        "parameters": [
+          {
+            "description": "Simulation identifier",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimulationMetricsResponse"
+                }
+              }
+            },
+            "description": "Aggregated simulation metrics"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Simulation not found"
+          }
+        },
+        "summary": "Server-side aggregated live metrics (`D18`; truth counts included only with `D17` research access).",
+        "tags": [
+          "simulations"
+        ]
+      }
+    },
+    "/api/v1/simulations/{id}/pause": {
+      "post": {
+        "operationId": "pause_simulation",
+        "parameters": [
+          {
+            "description": "Simulation identifier",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimulationStatusResponse"
+                }
+              }
+            },
+            "description": "Simulation paused"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Simulation not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Invalid state transition"
+          }
+        },
+        "summary": "Pauses a `running` simulation (`running -> paused`, supports `Idempotency-Key`).",
+        "tags": [
+          "simulations"
+        ]
+      }
+    },
+    "/api/v1/simulations/{id}/resume": {
+      "post": {
+        "operationId": "resume_simulation",
+        "parameters": [
+          {
+            "description": "Simulation identifier",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimulationStatusResponse"
+                }
+              }
+            },
+            "description": "Simulation resumed"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Simulation not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Invalid state transition"
+          }
+        },
+        "summary": "Resumes a `paused` simulation (`paused -> running`, supports `Idempotency-Key`).",
+        "tags": [
+          "simulations"
+        ]
+      }
+    },
+    "/api/v1/simulations/{id}/scenarios": {
+      "get": {
+        "operationId": "list_scenarios",
+        "parameters": [
+          {
+            "description": "Simulation identifier",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ScenarioSummaryDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Scenario records"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Research mode disabled or insufficient scope"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Simulation not found"
+          }
+        },
+        "summary": "Lists all planned, active, completed, and aborted scenarios (`D17` research-gated).",
+        "tags": [
+          "simulations"
+        ]
+      },
+      "post": {
+        "operationId": "inject_scenario",
+        "parameters": [
+          {
+            "description": "Simulation identifier",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InjectScenarioRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScenarioSummaryDto"
+                }
+              }
+            },
+            "description": "Scenario scheduled/injected"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Research mode disabled or insufficient scope"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Simulation not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Simulation is terminal or idempotency conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Invalid template or past trigger timestamp"
+          }
+        },
+        "summary": "Injects or schedules a fraud scenario (`D17` research-gated, supports `Idempotency-Key`).",
+        "tags": [
+          "simulations"
+        ]
+      }
+    },
+    "/api/v1/simulations/{id}/scenarios/{scenario_id}": {
+      "get": {
+        "operationId": "get_simulation_scenario_detail",
+        "parameters": [
+          {
+            "description": "Simulation identifier",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Scenario identifier (SCN-000001 or integer)",
+            "in": "path",
+            "name": "scenario_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScenarioDetailDto"
+                }
+              }
+            },
+            "description": "Full scenario detail"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Research mode disabled or insufficient scope (D17)"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Simulation or scenario not found"
+          }
+        },
+        "summary": "Fetches full researcher-only scenario detail including participants and sampled parameters (`D17`).",
+        "tags": [
+          "simulations"
+        ]
+      }
+    },
+    "/api/v1/simulations/{id}/scenarios/{scenario_id}/abort": {
+      "post": {
+        "operationId": "abort_scenario",
+        "parameters": [
+          {
+            "description": "Simulation identifier",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Scenario identifier (SCN-000001 or integer)",
+            "in": "path",
+            "name": "scenario_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AbortScenarioRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScenarioSummaryDto"
+                }
+              }
+            },
+            "description": "Scenario aborted"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Research mode disabled or insufficient scope"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Simulation or scenario not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Scenario already terminal"
+          }
+        },
+        "summary": "Aborts a non-terminal scenario (`D17` research-gated, supports `Idempotency-Key`).",
+        "tags": [
+          "simulations"
+        ]
+      }
+    },
+    "/api/v1/simulations/{id}/speed": {
+      "patch": {
+        "operationId": "update_simulation_speed",
+        "parameters": [
+          {
+            "description": "Simulation identifier",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSpeedRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpeedUpdateResponse"
+                }
+              }
+            },
+            "description": "Speed updated"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Simulation not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Simulation is terminal"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Invalid speed_factor"
+          }
+        },
+        "summary": "Updates stream playback `speed_factor` live (`PATCH /speed`).",
+        "tags": [
+          "simulations"
+        ]
+      }
+    },
+    "/api/v1/simulations/{id}/start": {
+      "post": {
+        "operationId": "start_simulation",
+        "parameters": [
+          {
+            "description": "Simulation identifier",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimulationStatusResponse"
+                }
+              }
+            },
+            "description": "Simulation started"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Simulation not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Invalid state transition"
+          }
+        },
+        "summary": "Starts a `created` simulation (`created -> running`, supports `Idempotency-Key`).",
+        "tags": [
+          "simulations"
+        ]
+      }
+    },
+    "/api/v1/simulations/{id}/stop": {
+      "post": {
+        "operationId": "stop_simulation",
+        "parameters": [
+          {
+            "description": "Simulation identifier",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimulationStatusResponse"
+                }
+              }
+            },
+            "description": "Simulation stopped"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Simulation not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Invalid state transition"
+          }
+        },
+        "summary": "Stops a `created`, `running`, or `paused` simulation (`-> stopped`, supports `Idempotency-Key`).",
+        "tags": [
+          "simulations"
+        ]
+      }
+    },
+    "/api/v1/simulations/{id}/stream/events": {
+      "get": {
+        "operationId": "stream_events",
+        "parameters": [
+          {
+            "description": "Simulation identifier",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Slow-consumer overflow policy (`disconnect` default, or `drop_oldest`).",
+            "in": "path",
+            "name": "slow_consumer",
+            "required": true,
+            "schema": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "#/components/schemas/SlowConsumerParam"
+                }
+              ]
+            }
+          },
+          {
+            "description": "Evicted `Last-Event-ID` cursor policy (`notify` default, or `reject` -> `410 Gone`).",
+            "in": "path",
+            "name": "on_gap",
+            "required": true,
+            "schema": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "#/components/schemas/GapPolicyParam"
+                }
+              ]
+            }
+          },
+          {
+            "description": "Optional heartbeat interval override in seconds (`1..=120`).",
+            "in": "path",
+            "name": "heartbeat_secs",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "$ref": "#/components/schemas/StateChangedEventDto"
+                }
+              }
+            },
+            "description": "Lifecycle and (D17-gated) scenario event stream"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Malformed Last-Event-ID"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Simulation not found"
+          },
+          "410": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Resume cursor expired"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Invalid query parameter"
+          }
+        },
+        "summary": "SSE stream of simulation lifecycle events (and `scenario_event` when `D17` research access holds).",
+        "tags": [
+          "streams"
+        ]
+      }
+    },
+    "/api/v1/simulations/{id}/stream/metrics": {
+      "get": {
+        "operationId": "stream_metrics",
+        "parameters": [
+          {
+            "description": "Simulation identifier",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Server-side aggregation push interval in milliseconds (`250..=10000`, default `1000`).",
+            "in": "path",
+            "name": "interval_ms",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimulationMetricsResponse"
+                }
+              }
+            },
+            "description": "Rate-limited aggregated metrics SSE stream"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Simulation not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "interval_ms outside 250..=10000 or unknown query param"
+          }
+        },
+        "summary": "Rate-limited SSE stream of aggregated simulation metrics (`D18`; `research` block `D17`-gated).",
+        "tags": [
+          "streams"
+        ]
+      }
+    },
+    "/api/v1/simulations/{id}/stream/research": {
+      "get": {
+        "operationId": "stream_research",
+        "parameters": [
+          {
+            "description": "Simulation identifier",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Framing mode (`batch` or `single`, default `batch`).",
+            "in": "path",
+            "name": "framing",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/SseFraming"
+            }
+          },
+          {
+            "description": "Maximum transactions packed per `tx_batch` frame (`1..=5000`, default `250`).",
+            "in": "path",
+            "name": "max_batch_size",
+            "required": true,
+            "schema": {
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          },
+          {
+            "description": "Slow-consumer overflow policy (`disconnect` default, or `drop_oldest`).\nSlow-consumer overflow policy (`disconnect` default, or `drop_oldest`).",
+            "in": "path",
+            "name": "slow_consumer",
+            "required": true,
+            "schema": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "#/components/schemas/SlowConsumerParam"
+                }
+              ]
+            }
+          },
+          {
+            "description": "Evicted `Last-Event-ID` cursor policy (`notify` default, or `reject` -> `410 Gone`).",
+            "in": "path",
+            "name": "on_gap",
+            "required": true,
+            "schema": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "#/components/schemas/GapPolicyParam"
+                }
+              ]
+            }
+          },
+          {
+            "description": "Optional heartbeat interval override in seconds (`1..=120`).",
+            "in": "path",
+            "name": "heartbeat_secs",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResearchBatchEvent"
+                }
+              }
+            },
+            "description": "Research-facing SSE stream (features + truth + scenarios)"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Malformed Last-Event-ID"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Research stream disabled or insufficient scope (D17)"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Simulation not found"
+          },
+          "410": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Resume cursor expired"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Invalid query parameter"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Subscriber capacity exceeded"
+          }
+        },
+        "summary": "Research-facing SSE stream emitting paired features + ground truth + scenario events (`D17`).",
+        "tags": [
+          "streams"
+        ]
+      }
+    },
+    "/api/v1/simulations/{id}/stream/transactions": {
+      "get": {
+        "operationId": "stream_model_transactions",
+        "parameters": [
+          {
+            "description": "Simulation identifier",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Framing mode (`batch` or `single`, default `batch`).",
+            "in": "path",
+            "name": "framing",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/SseFraming"
+            }
+          },
+          {
+            "description": "Maximum transactions packed per `tx_batch` frame (`1..=5000`, default `250`).",
+            "in": "path",
+            "name": "max_batch_size",
+            "required": true,
+            "schema": {
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          },
+          {
+            "description": "Slow-consumer overflow policy (`disconnect` default, or `drop_oldest`).\nSlow-consumer overflow policy (`disconnect` default, or `drop_oldest`).",
+            "in": "path",
+            "name": "slow_consumer",
+            "required": true,
+            "schema": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "#/components/schemas/SlowConsumerParam"
+                }
+              ]
+            }
+          },
+          {
+            "description": "Evicted `Last-Event-ID` cursor policy (`notify` default, or `reject` -> `410 Gone`).",
+            "in": "path",
+            "name": "on_gap",
+            "required": true,
+            "schema": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "#/components/schemas/GapPolicyParam"
+                }
+              ]
+            }
+          },
+          {
+            "description": "Optional heartbeat interval override in seconds (`1..=120`).",
+            "in": "path",
+            "name": "heartbeat_secs",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelTxBatchEvent"
+                }
+              }
+            },
+            "description": "Model-facing SSE transaction stream (features only)"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Malformed Last-Event-ID"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Simulation not found"
+          },
+          "410": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Resume cursor expired (on_gap=reject)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Invalid or unknown query parameter"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Subscriber capacity exceeded"
+          }
+        },
+        "summary": "Model-facing SSE stream emitting strictly observable features (`TransactionDto`, zero truth fields).",
+        "tags": [
+          "streams"
+        ]
+      }
+    },
+    "/api/v1/templates": {
+      "get": {
+        "operationId": "list_templates",
+        "parameters": [
+          {
+            "description": "When `true`, returns only templates backed by an `official_guidance` source.",
+            "in": "query",
+            "name": "official_only",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ScenarioTemplateSummaryDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Scenario templates"
+          }
+        },
+        "summary": "Lists scenario templates from the immutable pinned KB.",
+        "tags": [
+          "typologies"
+        ]
+      }
+    },
+    "/api/v1/typologies": {
+      "get": {
+        "operationId": "list_typologies",
+        "parameters": [
+          {
+            "description": "Optional status filter (`draft`, `reviewed`, `deprecated`).",
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "description": "Optional indicator ID filter (typologies linked via `HAS_INDICATOR`).",
+            "in": "query",
+            "name": "indicator",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "description": "Optional staleness filter (typologies not reviewed within `stale_days`).",
+            "in": "query",
+            "name": "stale_days",
+            "required": false,
+            "schema": {
+              "format": "int32",
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          },
+          {
+            "description": "Optional ISO-8601 `YYYY-MM-DD` reference date for `stale_days`.",
+            "in": "query",
+            "name": "as_of",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TypologySummaryDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Matching typologies"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Indicator ID not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Invalid query filter"
+          }
+        },
+        "summary": "Lists typologies from the immutable pinned KB with optional graph/staleness filters.",
+        "tags": [
+          "typologies"
+        ]
+      }
+    },
+    "/api/v1/typologies/kb": {
+      "get": {
+        "operationId": "get_kb_overview",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KbOverviewResponse"
+                }
+              }
+            },
+            "description": "Pinned KB overview"
+          }
+        },
+        "summary": "Returns pinned KB manifest metadata, canonical `kb_hash`, and node counts.",
+        "tags": [
+          "typologies"
+        ]
+      }
+    },
+    "/api/v1/typologies/working-copy/bundles": {
+      "get": {
+        "operationId": "list_working_copy_bundles",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkingCopyListResponse"
+                }
+              }
+            },
+            "description": "Working-copy bundles"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Insufficient scope"
+          }
+        },
+        "summary": "Lists staged working-copy bundles in `kb_working_dir` alongside the unchanged pinned hash.",
+        "tags": [
+          "typologies"
+        ]
+      }
+    },
+    "/api/v1/typologies/working-copy/bundles/{slug}": {
+      "delete": {
+        "operationId": "delete_working_copy_bundle",
+        "parameters": [
+          {
+            "description": "Working-copy bundle slug ([a-z0-9_]{1,64})",
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Working-copy bundle removed"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Working-copy bundle not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Invalid slug"
+          }
+        },
+        "summary": "Removes a staged working-copy bundle from `kb_working_dir` (never touches pinned `kb_dir`).",
+        "tags": [
+          "typologies"
+        ]
+      },
+      "put": {
+        "operationId": "upsert_working_copy_bundle",
+        "parameters": [
+          {
+            "description": "Working-copy bundle slug ([a-z0-9_]{1,64})",
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpsertWorkingCopyBundleRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkingCopyWriteResponse"
+                }
+              }
+            },
+            "description": "Working-copy bundle updated"
+          },
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkingCopyWriteResponse"
+                }
+              }
+            },
+            "description": "Working-copy bundle created"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Insufficient scope"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "KB validation failed"
+          }
+        },
+        "summary": "Controlled KB write: validates a YAML bundle through `styx-typologies` (`INV-KB-01..22`) and\nwrites atomically ONLY to `kb_working_dir` (never mutating the pinned KB).",
+        "tags": [
+          "typologies"
+        ]
+      }
+    },
+    "/api/v1/typologies/{typology_id}": {
+      "get": {
+        "operationId": "get_typology",
+        "parameters": [
+          {
+            "description": "Typology identifier (e.g., TYP-SMURF-001)",
+            "in": "path",
+            "name": "typology_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypologyDetailDto"
+                }
+              }
+            },
+            "description": "Typology details"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description": "Typology not found"
+          }
+        },
+        "summary": "Fetches full typology details plus linked indicators, patterns, rules, templates, and claims.",
+        "tags": [
+          "typologies"
+        ]
+      }
+    },
+    "/api/v1/version": {
+      "get": {
+        "operationId": "get_version",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VersionResponse"
+                }
+              }
+            },
+            "description": "Version and build metadata"
+          }
+        },
+        "summary": "Build provenance, API version, and pinned KB hash metadata.",
+        "tags": [
+          "system"
+        ]
+      }
+    },
+    "/health": {
+      "get": {
+        "operationId": "get_health",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            },
+            "description": "Server is healthy"
+          }
+        },
+        "summary": "Liveness probe reporting server health and background job activity.",
+        "tags": [
+          "system"
+        ]
+      }
+    }
+  },
+  "tags": [
+    {
+      "description": "Liveness, version, and OpenAPI schema",
+      "name": "system"
+    },
+    {
+      "description": "Dataset registration and inspection",
+      "name": "datasets"
+    },
+    {
+      "description": "Fitted profile discovery and async profiling jobs",
+      "name": "profiles"
+    },
+    {
+      "description": "Pinned typology KB queries and validated working-copy writes",
+      "name": "typologies"
+    },
+    {
+      "description": "Simulation lifecycle, fraud control, metrics, and exports",
+      "name": "simulations"
+    },
+    {
+      "description": "Model-facing, research-gated, lifecycle, and metrics SSE streams",
+      "name": "streams"
+    }
+  ]
+}

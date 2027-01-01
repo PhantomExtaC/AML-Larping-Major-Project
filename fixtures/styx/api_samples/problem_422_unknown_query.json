@@ -1,0 +1,18 @@
+{
+  "status": 422,
+  "body": {
+    "type": "urn:styx:problem:validation-error",
+    "title": "Validation failed",
+    "status": 422,
+    "detail": "Failed to deserialize query string: include_truth: unknown field `include_truth`, expected one of `framing`, `max_batch_size`, `slow_consumer`, `on_gap`, `heartbeat_secs`",
+    "instance": "/api/v1/simulations/sim_000001_02cccb19/stream/transactions",
+    "code": "VALIDATION_ERROR",
+    "request_id": "req_000000000011",
+    "errors": [
+      {
+        "pointer": "query",
+        "reason": "Failed to deserialize query string: include_truth: unknown field `include_truth`, expected one of `framing`, `max_batch_size`, `slow_consumer`, `on_gap`, `heartbeat_secs`"
+      }
+    ]
+  }
+}
