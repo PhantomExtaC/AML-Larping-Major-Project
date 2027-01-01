@@ -1,0 +1,11 @@
+check,result,status
+backend_tests_passed,42,PASS
+backend_tests_failed,0,PASS
+backend_tests_skipped,1,SKIP
+backend_test_duration_seconds,8.50,RECORDED
+backend_ruff_errors,0,PASS
+frontend_tests_passed,10,PASS
+frontend_tests_failed,0,PASS
+frontend_production_build,successful,PASS
+github_actions,pending,PENDING
+branch_protection,pending,PENDING

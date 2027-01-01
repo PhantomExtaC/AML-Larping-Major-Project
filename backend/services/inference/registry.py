@@ -6,7 +6,6 @@ import yaml
 from backend.services.features.feature_contract import FeatureContract
 from backend.services.inference.base import TabularScorer
 from backend.services.inference.lightgbm_scorer import LightGBMScorer
-from backend.services.inference.lightgbm_scorer import LightGBMScorer
 from backend.services.inference.model_loader import load_xgboost_model
 from backend.services.inference.xgboost_scorer import XGBoostScorer
 
@@ -21,13 +20,6 @@ def _with_manifest(scorer: TabularScorer, model_dir: Path) -> TabularScorer:
         scorer.feature_version = data.get("feature_version", scorer.feature_version)
     return scorer
 
-
-def _with_manifest(scorer: TabularScorer, model_dir: Path) -> TabularScorer:
-    manifest = model_dir / "manifest.json"
-    if manifest.exists():
-        data = json.loads(manifest.read_text(encoding="utf-8"))
-        scorer.feature_version = data.get("feature_version", scorer.feature_version)
-    return scorer
 
 
 def _load_xgboost(model_dir: Path, contract: FeatureContract) -> TabularScorer:
