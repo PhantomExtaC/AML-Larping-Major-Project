@@ -1,0 +1,27 @@
+{
+  "module": "platform",
+  "owner": "Ansh",
+  "card": "A1",
+  "date": "2026-12-28",
+  "branch": "ansh/A1-hygiene",
+  "commit": "1978ac3e7f89d8d09e60d4a8071729348902804d",
+  "commit_type": "implementation_commit",
+  "working_tree": "A1 implementation committed",
+  "python_version": "3.13.17",
+  "ruff_version": "0.17.8",
+  "dataset": "IBM AML HI-Small",
+  "split": "validation",
+  "seeds": [],
+  "data_checksums": {
+    "data/processed/hi_small/accounts.parquet": "5751f30fbd86d61a55bac2c569e2907e6adf7f9a2495c6ee9a6d4ef073ea7f49",
+    "data/processed/hi_small/modeling/splits/validation.parquet": "10bcc9c6d5903ddf2f37cdc0852a4c7cfff5ad27a2cc18a7f45df7c88eb38157",
+    "data/processed/hi_small/modeling/splits/train_snapshot.pkl": "da27ad286d71e3ab7d9e73760e4a10966134762c2b33bb20e42b434778272a93"
+  },
+  "files": {
+    "REPORT.md": "a36af4ae85469a429eb42115e32d0e33cdbdac7d3794f7fd3ad46e2b0d83b356",
+    "runs/2026-12-28_a1_hygiene.md": "0c48e0d20e7bdb1388ca2f49a8ee2ffd965cbc2aa172bf571e32feafb9d0465a",
+    "tables/a1_hygiene.csv": "d11471bcd1247b1e10f359b66c1cc56f05f542609beced71a454ca89f501fef9"
+  },
+  "file_checksum_source": "staged_git_blobs",
+  "base_commit": "f5f89d2fd0d4eb5243d5ea53df1929bcef366bb1"
+}

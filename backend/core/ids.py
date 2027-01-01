@@ -1,12 +1,14 @@
 import hashlib
+
 import numpy as np
+
 
 def make_account_id(bank: str, account: str) -> str:
     """
     Standardize account ID formatting.
-    Verify separator matches scripts/data/preprocess_hi_small.py
+    The separator matches scripts/data/preprocess_hi_small.py
     """
-    return f"{bank}-{account}"
+    return f"{bank}::{account}"
 
 def derive_rng(seed: int, *labels: str) -> np.random.Generator:
     """

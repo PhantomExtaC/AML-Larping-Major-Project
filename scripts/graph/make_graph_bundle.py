@@ -80,6 +80,8 @@ h1 = "" if not h1_file.exists() else (
     + "\n\nBoth arms use the same sampled rows and settings, with three seeds. The graph arm scored higher for every seed. "
     "Compare only within this table. Validation was also used for early stopping. "
     "Which statistic matters was not tested.")
+styx_file = OUT / "styx_section.md"
+styx = styx_file.read_text("utf-8") if styx_file.exists() else ""
 commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
 (OUT / "REPORT.md").write_text(f"""# Graph results report
 
@@ -111,7 +113,7 @@ Both are far below the tabular models.
 Each investigation lists loops, fan-in, fan-out, pass-through and the edges involved.
 These are deterministic patterns, not measures of what changed the model score. Not yet evaluated with users.
 
-## 6. Cost and speed (tables/cost.csv)
+{styx}## 6. Cost and speed (tables/cost.csv)
 {table(cost)}
 
 History availability for the same events (tables/history_availability.csv):

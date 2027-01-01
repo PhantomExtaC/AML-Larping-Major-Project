@@ -1,0 +1,31 @@
+{
+  "profile_id": "ibm_aml_hi_small",
+  "adapter_config": "configs/adapters/ibm_aml_hi_small.toml",
+  "seeds": {
+    "population": 1465473025,
+    "behaviour": 1465473026,
+    "scenario": 1465473027
+  },
+  "generator": {
+    "target_tx_count": 10000,
+    "batch_size": 1000,
+    "num_threads": 2
+  },
+  "fraud": {
+    "enabled": true,
+    "mode": "random",
+    "rate": {
+      "kind": "target_fraud_fraction",
+      "prevalence": 0.01
+    },
+    "prevalence_tolerance_rel": 0.05,
+    "warmup_override": "enabled"
+  },
+  "stream": {
+    "speed_factor": null,
+    "replay_buffer_frames": 4096,
+    "heartbeat_interval_secs": 15,
+    "enable_research_stream": true
+  },
+  "persist_on_complete": true
+}
