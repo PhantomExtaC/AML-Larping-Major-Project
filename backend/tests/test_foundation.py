@@ -1,8 +1,9 @@
-import uuid
-from backend.core.config import get_settings
-from backend.core.ids import make_account_id, derive_rng
-from backend.core.schemas import StreamMessage, TransactionScoredMessage, AlertCreatedMessage
 from pydantic import TypeAdapter
+
+from backend.core.config import get_settings
+from backend.core.ids import derive_rng, make_account_id
+from backend.core.schemas import AlertCreatedMessage, StreamMessage, TransactionScoredMessage
+
 
 def test_config_loads_defaults():
     settings = get_settings(strict=False)
@@ -13,7 +14,7 @@ def test_config_loads_defaults():
     assert settings.investigation.max_hops == 2
 
 def test_make_account_id():
-    assert make_account_id("BankA", "12345") == "BankA-12345"
+    assert make_account_id("BankA", "12345") == "BankA::12345"
 
 def test_derive_rng_determinism():
     rng1 = derive_rng(42, "scenario_a", "agent_1")

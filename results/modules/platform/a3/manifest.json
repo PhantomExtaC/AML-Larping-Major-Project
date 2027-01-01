@@ -1,0 +1,37 @@
+{
+  "module": "platform",
+  "owner": "Ansh",
+  "card": "A3",
+  "date": "2027-01-01",
+  "branch": "ansh/A3-event-sources",
+  "commit": "c223a85e06f83a1c0c9474ab5d887d430911625d",
+  "commit_type": "implementation_commit",
+  "python_version": "3.13.17",
+  "environment": {
+    "polars": "2.2.0",
+    "httpx": "0.29.0",
+    "pydantic": "2.14.4",
+    "pytest": "9.2.0",
+    "ruff": "0.17.8"
+  },
+  "datasets": [
+    "IBM AML HI-Small validation",
+    "Styx J2/J8 compatibility fixtures"
+  ],
+  "input_checksums": {
+    "fixtures/styx/currency_and_format_map.json": "220d5652f9a4b5c4b3e4cf1eabdb3866710b4439e20be6c41930ed5c07c335c3",
+    "fixtures/styx/styx_sample_v0/transactions.parquet": "2899170ffc9fb066c539de6b11ec9922460c5d3298c956d55d1f528dabd9e756",
+    "fixtures/styx/sse_capture_v1/transactions_single.sse": "9aec766ebde77ae0489ee0eca1a06f34c1d753dd6e859879db2aa2844a087c85",
+    "fixtures/styx/sse_capture_v1/transactions_batch.sse": "1a0a50b7f2bb523ffa646d99115fca85bbb34b67a69987322aff0f02112a6336",
+    "fixtures/styx/sse_capture_v1/research_single.sse": "25ea3c2cc5049fa9ef3d4d3c69ec9ced088285e1d5b93eeef7fb55993f1acc0b"
+  },
+  "data_checksums": {
+    "data/processed/hi_small/modeling/splits/validation.parquet": "10bcc9c6d5903ddf2f37cdc0852a4c7cfff5ad27a2cc18a7f45df7c88eb38157"
+  },
+  "file_checksum_source": "staged_git_blobs",
+  "files": {
+    "REPORT.md": "a36c4721304bfe24e19a867a39b07ab92e7674fd88ac922d97e8cc09d00bd376",
+    "tables/a3_verification.csv": "e1a40630915a2208dd9eb1cc0511a2fc8e08e134557f76f673ba7275e62e08ad",
+    "runs/2027-01-01_a3_event_sources.md": "6e49065a8e38b1855c3f35cff51f1a0db505225dbab0ff542c12462aaf633b1e"
+  }
+}

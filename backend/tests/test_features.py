@@ -1,5 +1,3 @@
-import pytest
-import numpy as np
 import math
 from backend.services.features.rolling_windows import RollingStatWindow
 from backend.services.features.online_feature_engine import OnlineFeatureEngine

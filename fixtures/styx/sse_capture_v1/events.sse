@@ -1,0 +1,14 @@
+retry: 3000
+
+event: state_changed
+data: {"seq":1,"from":"created","to":"running"}
+id: sim_000001_02cccb19:1
+
+event: state_changed
+data: {"seq":7,"from":"running","to":"completed"}
+id: sim_000001_02cccb19:7
+
+event: stream_end
+data: {"seq":8,"final_state":"completed","total_emitted_txs":1059}
+id: sim_000001_02cccb19:8
+
