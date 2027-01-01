@@ -50,7 +50,8 @@ class RiskPolicy:
         model_version: str, 
         feature_version: str, 
         latency_ms: float,
-        graph_rule_triggered: bool = False
+        graph_rule_triggered: bool = False,
+        investigation_capacity_available: bool = True
     ) -> DecisionRecord:
         
         self.available_tokens = min(float(self.max_queue_depth), self.available_tokens + self.budget_rate)
@@ -66,7 +67,7 @@ class RiskPolicy:
             
         investigation_deferred = False
         if escalation_required:
-            if self.available_tokens >= 1.0:
+            if investigation_capacity_available and self.available_tokens >= 1.0:
                 self.available_tokens -= 1.0
             else:
                 investigation_deferred = True

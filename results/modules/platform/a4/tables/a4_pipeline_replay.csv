@@ -1,0 +1,5 @@
+phase,source,received,warmup,scored,alerts,escalated,deferred,investigations_completed,investigations_failed,persisted_decisions,truth_records,dropped_notifications,elapsed_seconds
+before,ibm,2000,0,2000,2,198,0,137,61,2000,0,1944,7.430758999999853
+before,styx,2000,0,2000,0,81,0,81,0,2000,0,1825,11.734014099999968
+after,ibm,2000,0,2000,2,198,61,137,0,2000,0,1883,7.485626200000297
+after,styx,2000,123,1877,0,77,0,77,0,1877,0,1698,12.088656599999922
