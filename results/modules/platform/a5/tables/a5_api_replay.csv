@@ -1,0 +1,3 @@
+source,received,warmup,scored,alerts,escalated,deferred,investigations_completed,investigations_failed,persisted_decisions,rest_transactions,rest_alerts,published_messages,websocket_received,websocket_scored,websocket_alerts,dropped_notifications,truth_records,elapsed_seconds
+ibm,2000,0,2000,2,198,62,136,0,2000,2000,2,2141,365,261,0,1776,0,15.066755300000295
+styx,2000,123,1877,0,77,0,77,0,1877,1877,0,1957,1026,988,0,931,0,12.364068599999882
