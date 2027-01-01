@@ -1,8 +1,8 @@
-﻿from typing import Literal
+from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
-from backend.core.schemas import DecisionRecord, GraphAvailability
+from backend.core.schemas import DecisionRecord, GraphAvailability, SimulationStatus
 
 
 class TransactionView(BaseModel):
@@ -71,3 +71,51 @@ class InvestigationResponse(BaseModel):
     status: Literal["completed", "failed"]
     result: InvestigationView | None = None
     error_message: str | None = None
+
+class ReplayRequest(BaseModel):
+    source: Literal["ibm", "styx"] = "ibm"
+    max_events: int = Field(default=2000, ge=1, le=10000)
+
+
+class ReplayStatus(SimulationStatus):
+    run_id: str
+    phase: Literal[
+        "idle",
+        "preparing",
+        "running",
+        "completed",
+        "failed",
+        "cancelled",
+    ]
+    source: Literal["ibm", "styx"] | None = None
+    error: str | None = None
+
+
+class TabularModelView(BaseModel):
+    family: str
+    model_version: str
+    feature_version: str
+    n_features: int
+
+
+class ModelStatus(BaseModel):
+    loaded: bool = False
+    tabular: TabularModelView | None = None
+    threshold_source: str | None = None
+    graph_scorer: str | None = None
+
+
+class ReplayMetrics(BaseModel):
+    received: int = 0
+    warmup: int = 0
+    scored: int = 0
+    alerts: int = 0
+    escalated: int = 0
+    deferred: int = 0
+    investigations_completed: int = 0
+    investigations_failed: int = 0
+    persisted_decisions: int = 0
+    persisted_alerts: int = 0
+    published_messages: int = 0
+    dropped_notifications: int = 0
+    subscribers: int = 0

@@ -1,4 +1,5 @@
-﻿import logging
+import logging
+from collections.abc import Callable
 from contextlib import asynccontextmanager
 from pathlib import Path
 from uuid import uuid4
@@ -6,9 +7,13 @@ from uuid import uuid4
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from backend.api.routes import records
+from backend.api.lifecycle import ReplayController
+from backend.api.replay import ReplayPlan, prepare_replay
+from backend.api.response_models import ReplayRequest
+from backend.api.routes import records, simulation
 from backend.core.config import get_settings
 from backend.core.logging import setup_logging
+from backend.services.pipeline.event_bus import EventBus
 from backend.services.storage.sqlite_storage import SQLiteStorage
 
 logger = logging.getLogger("aml")
@@ -19,6 +24,9 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def create_app(
     storage: SQLiteStorage | None = None,
+    prepare: Callable[
+        [ReplayRequest], ReplayPlan
+    ] = prepare_replay,
 ) -> FastAPI:
     @asynccontextmanager
     async def lifespan(application: FastAPI):
@@ -50,11 +58,22 @@ def create_app(
                 run_id=uuid4().hex,
             )
 
-        yield
+        application.state.event_bus = EventBus()
 
-        logger.info(
-            "Shutting down AML Simulation Platform backend"
+        application.state.controller = ReplayController(
+            storage=application.state.storage,
+            event_bus=application.state.event_bus,
+            prepare=prepare,
         )
+
+        try:
+            yield
+        finally:
+            await application.state.controller.shutdown()
+
+            logger.info(
+                "Shutting down AML Simulation Platform backend"
+            )
 
     application = FastAPI(
         title="AML Simulation Platform",
@@ -83,6 +102,11 @@ def create_app(
 
     application.include_router(
         records.router,
+        prefix="/api/v1",
+    )
+
+    application.include_router(
+        simulation.router,
         prefix="/api/v1",
     )
 
