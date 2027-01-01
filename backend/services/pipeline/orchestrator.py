@@ -20,6 +20,8 @@ from backend.services.inference.registry import TabularRuntime
 from backend.services.investigation.investigation_service import InvestigationService
 from backend.services.investigation.temporal_graph_store import TemporalGraphStore
 from backend.services.pipeline.event_bus import EventBus
+from backend.services.rules.config import load_rules_config
+from backend.services.rules.engine import RuleEngine
 from backend.services.storage.sqlite_storage import SQLiteStorage
 
 
@@ -70,6 +72,7 @@ class PipelineOrchestrator:
         graph_scorer: GraphScorer,
         feature_engine: OnlineFeatureEngine | None = None,
         graph_store: TemporalGraphStore | None = None,
+        rule_engine: RuleEngine | None = None,
     ):
         self.runtime = runtime
         self.storage = storage
@@ -86,6 +89,14 @@ class PipelineOrchestrator:
             if graph_store is not None
             else TemporalGraphStore()
         )
+
+        self.rule_engine = rule_engine
+
+        if self.rule_engine is None:
+            rules_config = load_rules_config()
+
+            if rules_config.graph_escalation_enabled:
+                self.rule_engine = RuleEngine(rules_config)
 
         self.stats = PipelineStats()
 
@@ -220,6 +231,16 @@ class PipelineOrchestrator:
         ] != transaction_ids:
             raise RuntimeError("Feature row alignment failed.")
 
+        rule_hits = (
+            self.rule_engine.process_batch(
+                batch,
+                features,
+                warmup_ids,
+            )
+            if self.rule_engine is not None
+            else {}
+        )
+
         active = [
             (event, row)
             for event, row in zip(batch, features)
@@ -258,6 +279,13 @@ class PipelineOrchestrator:
                     model_version=self.runtime.scorer.model_version,
                     feature_version=self.runtime.scorer.feature_version,
                     latency_ms=latency_ms,
+                    graph_rule_triggered=(
+                        self.rule_engine.graph_triggered(
+                            rule_hits.get(event.transaction_id, [])
+                        )
+                        if self.rule_engine is not None
+                        else False
+                    ),
                     investigation_capacity_available=(
                         available_slots > 0
                     ),
