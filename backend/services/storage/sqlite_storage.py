@@ -1,4 +1,4 @@
-﻿import json
+import json
 import sqlite3
 from collections.abc import Iterable
 from contextlib import contextmanager
@@ -394,3 +394,73 @@ class SQLiteStorage:
                 """,
                 (self.run_id,),
             ).fetchone()[0]
+
+
+    def list_scored_transactions(
+        self,
+        limit: int = 100,
+        offset: int = 0,
+        alerts_only: bool = False,
+    ) -> list[tuple[TransactionEvent, DecisionRecord]]:
+        """Return scored transactions for the current run."""
+        if not 1 <= limit <= 1000:
+            raise ValueError("Limit must be between 1 and 1000.")
+
+        if offset < 0:
+            raise ValueError("Offset must be non-negative.")
+
+        with self._connection() as connection:
+            rows = connection.execute(
+                """
+                SELECT t.payload, d.payload
+                FROM transactions AS t
+                INNER JOIN decisions AS d
+                    ON t.run_id = d.run_id
+                   AND t.transaction_id = d.transaction_id
+                WHERE t.run_id = ?
+                  AND (? = 0 OR d.decision = 'alert')
+                ORDER BY t.timestamp DESC, t.transaction_id DESC
+                LIMIT ? OFFSET ?
+                """,
+                (
+                    self.run_id,
+                    int(alerts_only),
+                    limit,
+                    offset,
+                ),
+            ).fetchall()
+
+        return [
+            (
+                TransactionEvent.model_validate_json(row[0]),
+                DecisionRecord.model_validate_json(row[1]),
+            )
+            for row in rows
+        ]
+
+    def get_scored_transaction(
+        self,
+        transaction_id: int,
+    ) -> tuple[TransactionEvent, DecisionRecord] | None:
+        """Return a transaction and its original decision."""
+        with self._connection() as connection:
+            row = connection.execute(
+                """
+                SELECT t.payload, d.payload
+                FROM transactions AS t
+                INNER JOIN decisions AS d
+                    ON t.run_id = d.run_id
+                   AND t.transaction_id = d.transaction_id
+                WHERE t.run_id = ?
+                  AND t.transaction_id = ?
+                """,
+                (self.run_id, transaction_id),
+            ).fetchone()
+
+        if row is None:
+            return None
+
+        return (
+            TransactionEvent.model_validate_json(row[0]),
+            DecisionRecord.model_validate_json(row[1]),
+        )
