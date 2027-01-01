@@ -1,4 +1,4 @@
-﻿import asyncio
+import asyncio
 import json
 import math
 import time
@@ -228,6 +228,11 @@ class PipelineOrchestrator:
 
         results = []
 
+        queue = self.investigation_service.queue
+        available_slots = max(
+            0, queue.maxsize - queue.qsize()
+        )
+
         if active:
             scores = self.runtime.scorer.score_rows(
                 [row for _, row in active]
@@ -253,7 +258,16 @@ class PipelineOrchestrator:
                     model_version=self.runtime.scorer.model_version,
                     feature_version=self.runtime.scorer.feature_version,
                     latency_ms=latency_ms,
+                    investigation_capacity_available=(
+                        available_slots > 0
+                    ),
                 )
+
+                if (
+                    decision.escalation_required
+                    and not decision.investigation_deferred
+                ):
+                    available_slots -= 1
 
                 results.append((event, decision))
 

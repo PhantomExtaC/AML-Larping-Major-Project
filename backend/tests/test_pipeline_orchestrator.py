@@ -270,3 +270,74 @@ async def test_result_is_published_before_graph_work(tmp_path):
     ])
 
     assert observed == [1]
+
+
+@pytest.mark.asyncio
+async def test_queue_saturation_defers_before_persistence(tmp_path):
+    import asyncio
+
+    pipeline, storage, _, _ = build_pipeline(
+        tmp_path,
+        high_risk_ids={1, 2, 3},
+    )
+
+    # Deliberately restrict the queue to one waiting job.
+    pipeline.investigation_service.queue = asyncio.Queue(
+        maxsize=1
+    )
+
+    events = [
+        make_event(1, 1661990400),
+        make_event(2, 1661990400),
+        make_event(3, 1661990400),
+    ]
+
+    stats = await pipeline.run(events)
+
+    assert stats.scored == 3
+    assert stats.escalated == 3
+    assert stats.deferred == 2
+
+    assert stats.investigations_completed == 1
+    assert stats.investigations_failed == 0
+
+    assert storage.count_decisions() == 3
+
+    assert not storage.get_decision(1).investigation_deferred
+    assert storage.get_decision(2).investigation_deferred
+    assert storage.get_decision(3).investigation_deferred
+
+    assert storage.get_decision(2).escalation_required
+    assert storage.get_decision(3).escalation_required
+
+    assert storage.get_decision(2).risk_score == 0.99
+    assert storage.get_decision(3).risk_score == 0.99
+
+
+def test_capacity_deferral_preserves_budget():
+    config = get_settings().risk_policy
+
+    assert config is not None
+
+    policy = RiskPolicy(config)
+
+    initial_tokens = policy.available_tokens
+
+    decision = policy.process_decision(
+        transaction_id=1,
+        risk_score=0.99,
+        model_version="test-model",
+        feature_version="f4_v1",
+        latency_ms=1.0,
+        investigation_capacity_available=False,
+    )
+
+    assert decision.escalation_required
+    assert decision.investigation_deferred
+    assert policy.available_tokens == initial_tokens
+
+
+def test_real_styx_warmup_metadata():
+    from scripts.dev.verify_pipeline_a4 import load_warmup_ids
+
+    assert len(load_warmup_ids()) == 257
