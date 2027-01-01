@@ -1,0 +1,52 @@
+{
+  "module": "platform",
+  "owner": "Ansh",
+  "card": "A4",
+  "date": "2027-01-01",
+  "branch": "ansh/A4-storage-orchestrator",
+  "commit": "45b6143b8123ea10e0c32e9e181f3ecf4f221519",
+  "commit_type": "implementation_commit",
+  "python_version": "3.13.17",
+  "sqlite_version": "3.50.4",
+  "environment": {
+    "numpy": "2.5.5",
+    "polars": "2.2.0",
+    "xgboost": "3.5.0",
+    "pydantic": "2.14.4",
+    "pytest": "9.2.0",
+    "ruff": "0.17.8"
+  },
+  "datasets": [
+    "IBM AML HI-Small validation",
+    "Styx J2/J8 compatibility export"
+  ],
+  "model": "xgboost_f4_v1-a2547a92f4a2",
+  "feature_version": "f4_v1",
+  "graph_scorer": "NullScorer",
+  "threshold_source": "xgboost_fallback",
+  "events_per_source": 2000,
+  "warmup_events": 123,
+  "persisted_decisions": 3877,
+  "investigations_failed": 0,
+  "investigations_deferred": 61,
+  "input_checksums": {
+    "research/models/baseline/xgboost_f4_v1/model.json": "a2547a92f4a2b81bccb4afe9a1d9c880d3926a10af76dff896564b12e20948a3",
+    "research/models/baseline/xgboost_f4_v1/feature_definition.json": "601d036cedd00aacb78c07da4b698a624c3758e2ccec67e12aaabfd58f676c90",
+    "backend/configs/risk_policy.yaml": "dbe7d60ab602618d89a52abbc2bba8cfe2a07e4513a876c5b547e5e55d523e0b",
+    "backend/configs/tabular_model.yaml": "ea0fbdcaeae8cebc799cc8859b8c12e0d091aef57f291b6f34dce65667d95069",
+    "backend/configs/investigation.yaml": "8ec3c67571d73b0d03f5f5491f6980e15c127d5eb04a3fbcc0bf764d246842ac",
+    "fixtures/styx/currency_and_format_map.json": "220d5652f9a4b5c4b3e4cf1eabdb3866710b4439e20be6c41930ed5c07c335c3",
+    "fixtures/styx/styx_sample_v0/transactions.parquet": "2899170ffc9fb066c539de6b11ec9922460c5d3298c956d55d1f528dabd9e756",
+    "fixtures/styx/styx_sample_v0/truth.parquet": "c61f729f9893faac955bb364018536a85d70e4e9540ae3c4847afbdb2777d90e"
+  },
+  "data_checksums": {
+    "data/processed/hi_small/modeling/splits/validation.parquet": "10bcc9c6d5903ddf2f37cdc0852a4c7cfff5ad27a2cc18a7f45df7c88eb38157",
+    "data/processed/hi_small/modeling/splits/train_snapshot.pkl": "da27ad286d71e3ab7d9e73760e4a10966134762c2b33bb20e42b434778272a93"
+  },
+  "files": {
+    "REPORT.md": "ced8e190b916fe5d5a4496b40d73665c4ef88da6a6285ddf2601a12d196638d6",
+    "tables/a4_pipeline_replay.csv": "719987154d6cced103fd0f85dacb156889a60a3b6b8dbd8a405755d71d6ae799",
+    "runs/2027-01-01_a4_pipeline.md": "8afee357987d41bc4189de2c8b99e79425a509917f06d65b3c8530b0ba720be6"
+  },
+  "file_checksum_source": "staged_git_blobs"
+}
