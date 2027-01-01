@@ -1,0 +1,3 @@
+step,events,p50_ms,p95_ms
+build subgraph,500,0.87,2.99
+score on CPU,500,1.82,2.97

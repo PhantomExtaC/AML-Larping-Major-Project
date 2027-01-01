@@ -2,3 +2,5 @@ model_version: "graphsage_v1_mock"
 use_gpu: false
 batch_size: 128
 embedding_dim: 128
+active_model: "graphsage_edge/v1-local"
+explainer: graph_evidence

@@ -9,6 +9,8 @@ from backend.services.inference.base import TabularScorer
 
 from backend.services.explainability.labels import feature_label
 
+from backend.services.explainability.shap_cache import ShapCache
+
 class ShapService:
     DISCLAIMER = (
         "Contributions describe the model's behaviour in log-odds space; they are associations "
@@ -17,6 +19,7 @@ class ShapService:
 
     def __init__(self, scorer: TabularScorer):
         self.scorer = scorer
+        self.cache = ShapCache()
         self.contract = scorer.contract
         self.feature_names = self.contract.feature_names
         self.labels = self._load_labels()
@@ -46,7 +49,16 @@ class ShapService:
         return label or feature_name.replace("_", " ").title()
 
     def explain(self, row: FeatureRow, top_k: int = 10) -> ShapExplanation:
-        return self.explain_batch([row], top_k=top_k)[0]
+        info = self.scorer.model_info()
+        key = (row.transaction_id, info['model_version'], info['feature_version'])
+        # Only the default size is cached, so a different top_k never gets a stale answer.
+        cached = self.cache.get(key) if top_k == 10 else None
+        if cached is not None:
+            return cached
+        explanation = self.explain_batch([row], top_k=top_k)[0]
+        if top_k == 10:
+            self.cache.put(key, explanation)
+        return explanation
 
     def explain_batch(self, rows: List[FeatureRow], top_k: int = 10) -> List[ShapExplanation]:
         if not rows:

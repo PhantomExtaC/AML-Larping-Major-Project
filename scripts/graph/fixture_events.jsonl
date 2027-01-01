@@ -1,0 +1,4 @@
+{"transaction_id": 1, "sender_id": "1::A", "receiver_id": "1::B", "timestamp": "2022-09-01T10:00:00", "amount_paid": 100}
+{"transaction_id": 2, "sender_id": "1::B", "receiver_id": "1::C", "timestamp": "2022-09-01T11:00:00", "amount_paid": 100}
+{"transaction_id": 3, "sender_id": "1::C", "receiver_id": "1::A", "timestamp": "2022-09-01T12:00:00", "amount_paid": 100}
+{"transaction_id": 4, "sender_id": "1::A", "receiver_id": "1::B", "timestamp": "2022-09-01T13:00:00", "amount_paid": 100}

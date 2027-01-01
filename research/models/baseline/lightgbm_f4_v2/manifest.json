@@ -9,5 +9,12 @@
     "roc_auc": 0.982810245659596,
     "positives": 760,
     "rows": 761646
+  },
+  "thresholds": {
+    "alert": 0.22101251344477574,
+    "escalation": 0.0021583749418088204,
+    "alert_budget_per_10k": 6.788,
+    "escalation_budget_per_10k": 256.129,
+    "selected_on": "validation"
   }
 }

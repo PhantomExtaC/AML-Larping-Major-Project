@@ -1,0 +1,1352 @@
+{
+  "schema_version": "1.0.0",
+  "kb_version": "0.1.0+63566658789b0529",
+  "kb_hash": "63566658789b052955a978f9a3e6c4e82aafb6a853bcd4c40442cb60f58f5499",
+  "scenario_seed": 1465473027,
+  "injection_mode": "random",
+  "prevalence": {
+    "normal_tx_count": 10000,
+    "warmup_tx_count": 257,
+    "fraud_tx_count": 108,
+    "total_tx_count": 10365,
+    "scenario_count": 8,
+    "target_prevalence": 0.01,
+    "achieved_prevalence": 0.010419681620839363
+  },
+  "scenarios": [
+    {
+      "scenario_id": 1,
+      "template_id": "TPL-FUNNEL_GATHSCAT-001",
+      "typology_id": "TYP-FUNNEL-001",
+      "primitive": "gather_scatter",
+      "status": {
+        "state": "completed"
+      },
+      "injection_mode": "random",
+      "planned_at": 1662178560,
+      "activated_at": 1662197160,
+      "ended_at": 1662407760,
+      "sampled_params": {
+        "amounts.haircut_fraction": 0.008036062328997473,
+        "amounts.leg_split_fraction": 0.22204815316631754,
+        "amounts.principal_multiplier": 11.312748046890755,
+        "participant_policy.fresh_share": 0.2408880708424657,
+        "primitive.in_branch_count": 11.0,
+        "primitive.out_branch_count": 12.0,
+        "timing.inter_step_delay_secs": 5246.701641674755,
+        "timing.total_duration_secs": 236627.51156412944
+      },
+      "participants": [
+        {
+          "role_id": "feeder",
+          "account_id": 352169428538534704,
+          "home_bank": 3338391443,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "feeder",
+          "account_id": 3917617002966207308,
+          "home_bank": 2503744949,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "feeder",
+          "account_id": 1478337093660670807,
+          "home_bank": 1949070494,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "feeder",
+          "account_id": 4447168637039244831,
+          "home_bank": 829529675,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "feeder",
+          "account_id": 6175846936620122204,
+          "home_bank": 2290248688,
+          "is_fresh": true,
+          "warmup_tx_count": 7,
+          "warmup_lookback_hours": 56.037789854472834
+        },
+        {
+          "role_id": "feeder",
+          "account_id": 5774598240972960149,
+          "home_bank": 376953813,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "feeder",
+          "account_id": 7824959032808174847,
+          "home_bank": 2603812051,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "feeder",
+          "account_id": 1617405634659785055,
+          "home_bank": 2092741646,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "feeder",
+          "account_id": 11551011679076195338,
+          "home_bank": 2626857435,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "feeder",
+          "account_id": 8006982568659699016,
+          "home_bank": 1514065562,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "feeder",
+          "account_id": 9668829411751704391,
+          "home_bank": 2702819117,
+          "is_fresh": true,
+          "warmup_tx_count": 4,
+          "warmup_lookback_hours": 88.36547688758166
+        },
+        {
+          "role_id": "hub",
+          "account_id": 16788693548446862390,
+          "home_bank": 3693336626,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "beneficiary",
+          "account_id": 14398268591249784113,
+          "home_bank": 2815461770,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "beneficiary",
+          "account_id": 17535303385195091019,
+          "home_bank": 1328995452,
+          "is_fresh": true,
+          "warmup_tx_count": 12,
+          "warmup_lookback_hours": 143.123732505539
+        },
+        {
+          "role_id": "beneficiary",
+          "account_id": 9377284175266813233,
+          "home_bank": 1448873043,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "beneficiary",
+          "account_id": 8011072841373992918,
+          "home_bank": 2092741646,
+          "is_fresh": true,
+          "warmup_tx_count": 3,
+          "warmup_lookback_hours": 142.62345534103162
+        },
+        {
+          "role_id": "beneficiary",
+          "account_id": 9586423609908923931,
+          "home_bank": 1843998677,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "beneficiary",
+          "account_id": 1468635019606104480,
+          "home_bank": 3971676564,
+          "is_fresh": true,
+          "warmup_tx_count": 6,
+          "warmup_lookback_hours": 55.086130881604745
+        },
+        {
+          "role_id": "beneficiary",
+          "account_id": 3439765780775557154,
+          "home_bank": 198900644,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "beneficiary",
+          "account_id": 4858419127357823001,
+          "home_bank": 1552680114,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "beneficiary",
+          "account_id": 12327528182449937497,
+          "home_bank": 1943548576,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "beneficiary",
+          "account_id": 12891987158943406270,
+          "home_bank": 1993904073,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "beneficiary",
+          "account_id": 7376648727124757067,
+          "home_bank": 1172057452,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "beneficiary",
+          "account_id": 15337044320912559327,
+          "home_bank": 51722308,
+          "is_fresh": true,
+          "warmup_tx_count": 4,
+          "warmup_lookback_hours": 52.91781473278765
+        }
+      ],
+      "fraud_tx_count": 23,
+      "warmup_tx_count": 36,
+      "rng_reference": {
+        "domain": "Scenario",
+        "substream_id": 1,
+        "counter_start": 0,
+        "counter_len": 110
+      },
+      "kb_version": "0.1.0+63566658789b0529",
+      "kb_hash": "63566658789b052955a978f9a3e6c4e82aafb6a853bcd4c40442cb60f58f5499"
+    },
+    {
+      "scenario_id": 2,
+      "template_id": "TPL-LAYER_STACK-001",
+      "typology_id": "TYP-LAYER-001",
+      "primitive": "stack",
+      "status": {
+        "state": "completed"
+      },
+      "injection_mode": "random",
+      "planned_at": 1662478380,
+      "activated_at": 1662487920,
+      "ended_at": 1662638340,
+      "sampled_params": {
+        "amounts.haircut_fraction": 0.003354014300982429,
+        "amounts.principal_multiplier": 7.1600966831227115,
+        "participant_policy.fresh_share": 0.3448869280452671,
+        "primitive.layer_count": 2.0,
+        "primitive.nodes_per_layer": 6.0,
+        "timing.inter_step_delay_secs": 3372.3220874415897,
+        "timing.total_duration_secs": 174181.70993872694
+      },
+      "participants": [
+        {
+          "role_id": "entry_layer",
+          "account_id": 3910980405136709091,
+          "home_bank": 1619835025,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "entry_layer",
+          "account_id": 17236459555995743458,
+          "home_bank": 348010279,
+          "is_fresh": true,
+          "warmup_tx_count": 7,
+          "warmup_lookback_hours": 83.41934994735593
+        },
+        {
+          "role_id": "entry_layer",
+          "account_id": 2576800181436115322,
+          "home_bank": 2820455464,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "entry_layer",
+          "account_id": 3462772949262985258,
+          "home_bank": 462857762,
+          "is_fresh": true,
+          "warmup_tx_count": 9,
+          "warmup_lookback_hours": 100.17403911903953
+        },
+        {
+          "role_id": "entry_layer",
+          "account_id": 963892189623010550,
+          "home_bank": 948702861,
+          "is_fresh": true,
+          "warmup_tx_count": 8,
+          "warmup_lookback_hours": 165.8717913603975
+        },
+        {
+          "role_id": "entry_layer",
+          "account_id": 8103119384779592575,
+          "home_bank": 2248421999,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "mid_layer",
+          "account_id": 10304573520597529947,
+          "home_bank": 1134792191,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "mid_layer",
+          "account_id": 92804631472304843,
+          "home_bank": 543377207,
+          "is_fresh": true,
+          "warmup_tx_count": 6,
+          "warmup_lookback_hours": 36.01248837388217
+        },
+        {
+          "role_id": "mid_layer",
+          "account_id": 433308873319310146,
+          "home_bank": 3672804281,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "mid_layer",
+          "account_id": 10318809247054856576,
+          "home_bank": 178547135,
+          "is_fresh": true,
+          "warmup_tx_count": 5,
+          "warmup_lookback_hours": 114.96365075504158
+        },
+        {
+          "role_id": "mid_layer",
+          "account_id": 8734654977015576178,
+          "home_bank": 3765423312,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "mid_layer",
+          "account_id": 14506200963265512140,
+          "home_bank": 2092741646,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "exit_layer",
+          "account_id": 18261085433059234289,
+          "home_bank": 198900644,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "exit_layer",
+          "account_id": 16131948226531216203,
+          "home_bank": 1663268044,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "exit_layer",
+          "account_id": 10569982534002379515,
+          "home_bank": 3949270308,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "exit_layer",
+          "account_id": 15134821972989011571,
+          "home_bank": 1147987236,
+          "is_fresh": true,
+          "warmup_tx_count": 10,
+          "warmup_lookback_hours": 145.78794476957464
+        },
+        {
+          "role_id": "exit_layer",
+          "account_id": 9995811998920351969,
+          "home_bank": 2626857435,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "exit_layer",
+          "account_id": 10228237225177419042,
+          "home_bank": 2092741646,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        }
+      ],
+      "fraud_tx_count": 12,
+      "warmup_tx_count": 45,
+      "rng_reference": {
+        "domain": "Scenario",
+        "substream_id": 2,
+        "counter_start": 0,
+        "counter_len": 62
+      },
+      "kb_version": "0.1.0+63566658789b0529",
+      "kb_hash": "63566658789b052955a978f9a3e6c4e82aafb6a853bcd4c40442cb60f58f5499"
+    },
+    {
+      "scenario_id": 3,
+      "template_id": "TPL-FUNNEL_GATHSCAT-001",
+      "typology_id": "TYP-FUNNEL-001",
+      "primitive": "gather_scatter",
+      "status": {
+        "state": "completed"
+      },
+      "injection_mode": "random",
+      "planned_at": 1662079260,
+      "activated_at": 1662226020,
+      "ended_at": 1662502560,
+      "sampled_params": {
+        "amounts.haircut_fraction": 0.027618739217214833,
+        "amounts.leg_split_fraction": 0.08505519255005466,
+        "amounts.principal_multiplier": 10.20263306465225,
+        "participant_policy.fresh_share": 0.30797789471431636,
+        "primitive.in_branch_count": 3.0,
+        "primitive.out_branch_count": 11.0,
+        "timing.inter_step_delay_secs": 32440.17977600459,
+        "timing.total_duration_secs": 456784.2962944736
+      },
+      "participants": [
+        {
+          "role_id": "feeder",
+          "account_id": 3562612647937756740,
+          "home_bank": 4084387914,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "feeder",
+          "account_id": 10318809247054856576,
+          "home_bank": 178547135,
+          "is_fresh": true,
+          "warmup_tx_count": 9,
+          "warmup_lookback_hours": 131.24645142811477
+        },
+        {
+          "role_id": "feeder",
+          "account_id": 14767733447480568573,
+          "home_bank": 2378150015,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "hub",
+          "account_id": 10620652819159623006,
+          "home_bank": 974662156,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "beneficiary",
+          "account_id": 18261085433059234289,
+          "home_bank": 198900644,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "beneficiary",
+          "account_id": 10228237225177419042,
+          "home_bank": 2092741646,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "beneficiary",
+          "account_id": 5648374340436968423,
+          "home_bank": 2092741646,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "beneficiary",
+          "account_id": 1397968597838421096,
+          "home_bank": 3672804281,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "beneficiary",
+          "account_id": 528259045383478360,
+          "home_bank": 2335044272,
+          "is_fresh": true,
+          "warmup_tx_count": 7,
+          "warmup_lookback_hours": 145.09853143552843
+        },
+        {
+          "role_id": "beneficiary",
+          "account_id": 12320591609691190111,
+          "home_bank": 1888311999,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "beneficiary",
+          "account_id": 4810717785877883591,
+          "home_bank": 3330816289,
+          "is_fresh": true,
+          "warmup_tx_count": 12,
+          "warmup_lookback_hours": 31.069122727027224
+        },
+        {
+          "role_id": "beneficiary",
+          "account_id": 11148655371427897679,
+          "home_bank": 2092741646,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "beneficiary",
+          "account_id": 9613344392505699390,
+          "home_bank": 3366445658,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "beneficiary",
+          "account_id": 15337044320912559327,
+          "home_bank": 51722308,
+          "is_fresh": true,
+          "warmup_tx_count": 12,
+          "warmup_lookback_hours": 148.67855390603788
+        },
+        {
+          "role_id": "beneficiary",
+          "account_id": 3176317358918264066,
+          "home_bank": 2485017323,
+          "is_fresh": true,
+          "warmup_tx_count": 9,
+          "warmup_lookback_hours": 128.17342368239434
+        }
+      ],
+      "fraud_tx_count": 14,
+      "warmup_tx_count": 49,
+      "rng_reference": {
+        "domain": "Scenario",
+        "substream_id": 3,
+        "counter_start": 0,
+        "counter_len": 74
+      },
+      "kb_version": "0.1.0+63566658789b0529",
+      "kb_hash": "63566658789b052955a978f9a3e6c4e82aafb6a853bcd4c40442cb60f58f5499"
+    },
+    {
+      "scenario_id": 4,
+      "template_id": "TPL-RAPID_BIPARTITE-001",
+      "typology_id": "TYP-RAPID-001",
+      "primitive": "bipartite",
+      "status": {
+        "state": "completed"
+      },
+      "injection_mode": "random",
+      "planned_at": 1662520680,
+      "activated_at": 1662535500,
+      "ended_at": 1662629640,
+      "sampled_params": {
+        "amounts.principal_multiplier": 4.967476468475603,
+        "participant_policy.fresh_share": 0.14845187650262878,
+        "primitive.dest_count": 12.0,
+        "primitive.source_count": 4.0,
+        "timing.inter_step_delay_secs": 826.7870397305651,
+        "timing.total_duration_secs": 129659.97881295673
+      },
+      "participants": [
+        {
+          "role_id": "source_cohort",
+          "account_id": 16472051105828310,
+          "home_bank": 625363969,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "source_cohort",
+          "account_id": 10369901536970916174,
+          "home_bank": 3338391443,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "source_cohort",
+          "account_id": 14373561911492510649,
+          "home_bank": 343975251,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "source_cohort",
+          "account_id": 6151183769433484300,
+          "home_bank": 337354951,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "dest_cohort",
+          "account_id": 15337044320912559327,
+          "home_bank": 51722308,
+          "is_fresh": true,
+          "warmup_tx_count": 7,
+          "warmup_lookback_hours": 68.88489748292616
+        },
+        {
+          "role_id": "dest_cohort",
+          "account_id": 2596145165708627571,
+          "home_bank": 2777953079,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "dest_cohort",
+          "account_id": 3439765780775557154,
+          "home_bank": 198900644,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "dest_cohort",
+          "account_id": 7557225621370365530,
+          "home_bank": 3633270955,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "dest_cohort",
+          "account_id": 8791009832306322752,
+          "home_bank": 1917592373,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "dest_cohort",
+          "account_id": 705360371703064938,
+          "home_bank": 137349288,
+          "is_fresh": true,
+          "warmup_tx_count": 7,
+          "warmup_lookback_hours": 39.62585430236328
+        },
+        {
+          "role_id": "dest_cohort",
+          "account_id": 1397968597838421096,
+          "home_bank": 3672804281,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "dest_cohort",
+          "account_id": 10736834129008658466,
+          "home_bank": 2150045486,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "dest_cohort",
+          "account_id": 9377284175266813233,
+          "home_bank": 1448873043,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "dest_cohort",
+          "account_id": 11520993718499964149,
+          "home_bank": 4077164813,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "dest_cohort",
+          "account_id": 12829149943310069082,
+          "home_bank": 2489240602,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "dest_cohort",
+          "account_id": 7133232660999285842,
+          "home_bank": 625363969,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        }
+      ],
+      "fraud_tx_count": 15,
+      "warmup_tx_count": 14,
+      "rng_reference": {
+        "domain": "Scenario",
+        "substream_id": 4,
+        "counter_start": 0,
+        "counter_len": 66
+      },
+      "kb_version": "0.1.0+63566658789b0529",
+      "kb_hash": "63566658789b052955a978f9a3e6c4e82aafb6a853bcd4c40442cb60f58f5499"
+    },
+    {
+      "scenario_id": 5,
+      "template_id": "TPL-RAPID_BIPARTITE-001",
+      "typology_id": "TYP-RAPID-001",
+      "primitive": "bipartite",
+      "status": {
+        "state": "completed"
+      },
+      "injection_mode": "random",
+      "planned_at": 1662437400,
+      "activated_at": 1662441720,
+      "ended_at": 1662510540,
+      "sampled_params": {
+        "amounts.principal_multiplier": 8.205225697738495,
+        "participant_policy.fresh_share": 0.2727979940811466,
+        "primitive.dest_count": 9.0,
+        "primitive.source_count": 4.0,
+        "timing.inter_step_delay_secs": 1277.3191600155133,
+        "timing.total_duration_secs": 75459.60085635836
+      },
+      "participants": [
+        {
+          "role_id": "source_cohort",
+          "account_id": 3702321109778219652,
+          "home_bank": 1639648353,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "source_cohort",
+          "account_id": 7487881776225980248,
+          "home_bank": 1639304056,
+          "is_fresh": true,
+          "warmup_tx_count": 6,
+          "warmup_lookback_hours": 68.95237370535384
+        },
+        {
+          "role_id": "source_cohort",
+          "account_id": 7614772197504550591,
+          "home_bank": 1987439483,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "source_cohort",
+          "account_id": 10620652819159623006,
+          "home_bank": 974662156,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "dest_cohort",
+          "account_id": 12525127293317622564,
+          "home_bank": 87014240,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "dest_cohort",
+          "account_id": 528259045383478360,
+          "home_bank": 2335044272,
+          "is_fresh": true,
+          "warmup_tx_count": 9,
+          "warmup_lookback_hours": 46.71655515763774
+        },
+        {
+          "role_id": "dest_cohort",
+          "account_id": 3209560484733080989,
+          "home_bank": 4050615803,
+          "is_fresh": true,
+          "warmup_tx_count": 8,
+          "warmup_lookback_hours": 128.05268768935917
+        },
+        {
+          "role_id": "dest_cohort",
+          "account_id": 17160262574813119591,
+          "home_bank": 2485017323,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "dest_cohort",
+          "account_id": 16141470210414812144,
+          "home_bank": 2695545588,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "dest_cohort",
+          "account_id": 9995811998920351969,
+          "home_bank": 2626857435,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "dest_cohort",
+          "account_id": 6675740466478568833,
+          "home_bank": 2092741646,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "dest_cohort",
+          "account_id": 4938395840299342986,
+          "home_bank": 3925428525,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "dest_cohort",
+          "account_id": 13647734164731658725,
+          "home_bank": 2092741646,
+          "is_fresh": true,
+          "warmup_tx_count": 5,
+          "warmup_lookback_hours": 66.0472321179383
+        }
+      ],
+      "fraud_tx_count": 10,
+      "warmup_tx_count": 28,
+      "rng_reference": {
+        "domain": "Scenario",
+        "substream_id": 5,
+        "counter_start": 0,
+        "counter_len": 52
+      },
+      "kb_version": "0.1.0+63566658789b0529",
+      "kb_hash": "63566658789b052955a978f9a3e6c4e82aafb6a853bcd4c40442cb60f58f5499"
+    },
+    {
+      "scenario_id": 6,
+      "template_id": "TPL-LAYER_STACK-001",
+      "typology_id": "TYP-LAYER-001",
+      "primitive": "stack",
+      "status": {
+        "state": "completed"
+      },
+      "injection_mode": "random",
+      "planned_at": 1662031800,
+      "activated_at": 1662036180,
+      "ended_at": 1662222420,
+      "sampled_params": {
+        "amounts.haircut_fraction": 0.024846061373871253,
+        "amounts.principal_multiplier": 4.890549176469339,
+        "participant_policy.fresh_share": 0.27388448346824723,
+        "primitive.layer_count": 3.0,
+        "primitive.nodes_per_layer": 7.0,
+        "timing.inter_step_delay_secs": 2963.1014401580983,
+        "timing.total_duration_secs": 217538.31495161692
+      },
+      "participants": [
+        {
+          "role_id": "entry_layer",
+          "account_id": 14899080532190717758,
+          "home_bank": 829529675,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "entry_layer",
+          "account_id": 4636325620836591723,
+          "home_bank": 1552680114,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "entry_layer",
+          "account_id": 13397116367488041797,
+          "home_bank": 2520105580,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "entry_layer",
+          "account_id": 3209560484733080989,
+          "home_bank": 4050615803,
+          "is_fresh": true,
+          "warmup_tx_count": 7,
+          "warmup_lookback_hours": 104.237765762284
+        },
+        {
+          "role_id": "entry_layer",
+          "account_id": 12269730597967905435,
+          "home_bank": 612302842,
+          "is_fresh": true,
+          "warmup_tx_count": 8,
+          "warmup_lookback_hours": 107.76114296522772
+        },
+        {
+          "role_id": "entry_layer",
+          "account_id": 8660462226874486735,
+          "home_bank": 785139212,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "entry_layer",
+          "account_id": 6488885547645675207,
+          "home_bank": 2946514737,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "mid_layer",
+          "account_id": 5436948576163806282,
+          "home_bank": 1207361325,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "mid_layer",
+          "account_id": 8623981938346528270,
+          "home_bank": 4236225123,
+          "is_fresh": true,
+          "warmup_tx_count": 10,
+          "warmup_lookback_hours": 150.99780422935783
+        },
+        {
+          "role_id": "mid_layer",
+          "account_id": 16423044654336443407,
+          "home_bank": 3302864782,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "mid_layer",
+          "account_id": 126683017570398816,
+          "home_bank": 1360983515,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "mid_layer",
+          "account_id": 1539889884450093821,
+          "home_bank": 1513737229,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "mid_layer",
+          "account_id": 8218708509267347345,
+          "home_bank": 3178750657,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "mid_layer",
+          "account_id": 6175846936620122204,
+          "home_bank": 2290248688,
+          "is_fresh": true,
+          "warmup_tx_count": 9,
+          "warmup_lookback_hours": 120.18701570493123
+        },
+        {
+          "role_id": "mid_layer",
+          "account_id": 3277378699112340505,
+          "home_bank": 3142972714,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "mid_layer",
+          "account_id": 14503211506109713978,
+          "home_bank": 1359648298,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "mid_layer",
+          "account_id": 5528965562677089438,
+          "home_bank": 1674763226,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "mid_layer",
+          "account_id": 5918816905041269141,
+          "home_bank": 3672804281,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "mid_layer",
+          "account_id": 15601845481119807820,
+          "home_bank": 3139293662,
+          "is_fresh": true,
+          "warmup_tx_count": 10,
+          "warmup_lookback_hours": 144.74607436976083
+        },
+        {
+          "role_id": "mid_layer",
+          "account_id": 1587991410312513347,
+          "home_bank": 2950959745,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "mid_layer",
+          "account_id": 15430309881930458647,
+          "home_bank": 4050615803,
+          "is_fresh": true,
+          "warmup_tx_count": 6,
+          "warmup_lookback_hours": 144.38371437409302
+        },
+        {
+          "role_id": "exit_layer",
+          "account_id": 2998706447615861451,
+          "home_bank": 2442428769,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "exit_layer",
+          "account_id": 12428814403771618419,
+          "home_bank": 1751689710,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "exit_layer",
+          "account_id": 2126842856942944795,
+          "home_bank": 3489269577,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "exit_layer",
+          "account_id": 92804631472304843,
+          "home_bank": 543377207,
+          "is_fresh": true,
+          "warmup_tx_count": 6,
+          "warmup_lookback_hours": 42.351179013985664
+        },
+        {
+          "role_id": "exit_layer",
+          "account_id": 5238002072414889382,
+          "home_bank": 1007069062,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "exit_layer",
+          "account_id": 3728790221666371715,
+          "home_bank": 2874460527,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "exit_layer",
+          "account_id": 28557407784723008,
+          "home_bank": 2092741646,
+          "is_fresh": true,
+          "warmup_tx_count": 10,
+          "warmup_lookback_hours": 71.64092518507167
+        }
+      ],
+      "fraud_tx_count": 21,
+      "warmup_tx_count": 66,
+      "rng_reference": {
+        "domain": "Scenario",
+        "substream_id": 6,
+        "counter_start": 0,
+        "counter_len": 97
+      },
+      "kb_version": "0.1.0+63566658789b0529",
+      "kb_hash": "63566658789b052955a978f9a3e6c4e82aafb6a853bcd4c40442cb60f58f5499"
+    },
+    {
+      "scenario_id": 7,
+      "template_id": "TPL-SMURF_FANOUT-001",
+      "typology_id": "TYP-SMURF-001",
+      "primitive": "fan_out",
+      "status": {
+        "state": "completed"
+      },
+      "injection_mode": "random",
+      "planned_at": 1662070860,
+      "activated_at": 1662092160,
+      "ended_at": 1662383400,
+      "sampled_params": {
+        "amounts.leg_split_fraction": 0.3079574255131745,
+        "amounts.principal_multiplier": 8.138162219571983,
+        "participant_policy.fresh_share": 0.17511104600064697,
+        "primitive.branching_factor": 3.0,
+        "timing.inter_step_delay_secs": 5138.4706634364275,
+        "timing.total_duration_secs": 319838.2895177655
+      },
+      "participants": [
+        {
+          "role_id": "originator",
+          "account_id": 4348607817042621853,
+          "home_bank": 3529689574,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "recipient",
+          "account_id": 9366988834824611648,
+          "home_bank": 1211918834,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "recipient",
+          "account_id": 4155939040213748713,
+          "home_bank": 1723935555,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "recipient",
+          "account_id": 4629852039050539394,
+          "home_bank": 334502326,
+          "is_fresh": true,
+          "warmup_tx_count": 3,
+          "warmup_lookback_hours": 68.50568153632847
+        }
+      ],
+      "fraud_tx_count": 3,
+      "warmup_tx_count": 3,
+      "rng_reference": {
+        "domain": "Scenario",
+        "substream_id": 7,
+        "counter_start": 0,
+        "counter_len": 18
+      },
+      "kb_version": "0.1.0+63566658789b0529",
+      "kb_hash": "63566658789b052955a978f9a3e6c4e82aafb6a853bcd4c40442cb60f58f5499"
+    },
+    {
+      "scenario_id": 8,
+      "template_id": "TPL-RAPID_BIPARTITE-001",
+      "typology_id": "TYP-RAPID-001",
+      "primitive": "bipartite",
+      "status": {
+        "state": "completed"
+      },
+      "injection_mode": "random",
+      "planned_at": 1662548340,
+      "activated_at": 1662560520,
+      "ended_at": 1662633900,
+      "sampled_params": {
+        "amounts.principal_multiplier": 7.522860517483847,
+        "participant_policy.fresh_share": 0.12376522639698025,
+        "primitive.dest_count": 7.0,
+        "primitive.source_count": 8.0,
+        "timing.inter_step_delay_secs": 15117.660926603026,
+        "timing.total_duration_secs": 90792.48385845794
+      },
+      "participants": [
+        {
+          "role_id": "source_cohort",
+          "account_id": 6175846936620122204,
+          "home_bank": 2290248688,
+          "is_fresh": true,
+          "warmup_tx_count": 10,
+          "warmup_lookback_hours": 82.52311704268267
+        },
+        {
+          "role_id": "source_cohort",
+          "account_id": 12065717558354599134,
+          "home_bank": 2092741646,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "source_cohort",
+          "account_id": 9680793122732506984,
+          "home_bank": 3989519046,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "source_cohort",
+          "account_id": 799963686461320454,
+          "home_bank": 4081015417,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "source_cohort",
+          "account_id": 3702321109778219652,
+          "home_bank": 1639648353,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "source_cohort",
+          "account_id": 9202321582554014130,
+          "home_bank": 3009382959,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "source_cohort",
+          "account_id": 3910980405136709091,
+          "home_bank": 1619835025,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "source_cohort",
+          "account_id": 8725294994524506860,
+          "home_bank": 1753868646,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "dest_cohort",
+          "account_id": 9496491698048787879,
+          "home_bank": 2617012731,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "dest_cohort",
+          "account_id": 15337044320912559327,
+          "home_bank": 51722308,
+          "is_fresh": true,
+          "warmup_tx_count": 6,
+          "warmup_lookback_hours": 32.81900783606047
+        },
+        {
+          "role_id": "dest_cohort",
+          "account_id": 4101027438078722097,
+          "home_bank": 4232479556,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "dest_cohort",
+          "account_id": 11965601240547155562,
+          "home_bank": 1591671616,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "dest_cohort",
+          "account_id": 14248016462041227997,
+          "home_bank": 1303805299,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "dest_cohort",
+          "account_id": 5626666007581643726,
+          "home_bank": 3060830303,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        },
+        {
+          "role_id": "dest_cohort",
+          "account_id": 7376648727124757067,
+          "home_bank": 1172057452,
+          "is_fresh": false,
+          "warmup_tx_count": 0,
+          "warmup_lookback_hours": 0.0
+        }
+      ],
+      "fraud_tx_count": 10,
+      "warmup_tx_count": 16,
+      "rng_reference": {
+        "domain": "Scenario",
+        "substream_id": 8,
+        "counter_start": 0,
+        "counter_len": 50
+      },
+      "kb_version": "0.1.0+63566658789b0529",
+      "kb_hash": "63566658789b052955a978f9a3e6c4e82aafb6a853bcd4c40442cb60f58f5499"
+    }
+  ]
+}
