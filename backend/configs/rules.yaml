@@ -1,0 +1,28 @@
+﻿version: rules_v1
+
+graph_escalation_enabled: false
+
+feature_rules:
+  F01_NEW_COUNTERPARTY_BURST:
+    enabled: true
+    typology: fan-out
+    subject: sender
+    conditions:
+      - feature: sender_tx_count_1h
+        operator: gte
+        threshold: 10
+      - feature: is_new_counterparty
+        operator: eq
+        threshold: 1
+
+  F02_HIGH_PASS_THROUGH:
+    enabled: true
+    typology: gather-scatter
+    subject: sender
+    conditions:
+      - feature: sender_pass_through_ratio_1h
+        operator: gte
+        threshold: 0.85
+      - feature: sender_tx_count_1h
+        operator: gte
+        threshold: 5
