@@ -1,0 +1,54 @@
+{
+  "module": "rules",
+  "owner": "Ansh",
+  "card": "A6",
+  "date": "2027-01-01",
+  "branch": "ansh/A6-rule-based-detection",
+  "commit": "3d07f61e0d27f517277ffee2d386f85ff767944b",
+  "commit_type": "implementation_commit",
+  "python_version": "3.13.17",
+  "environment": {
+    "numpy": "2.5.5",
+    "polars": "2.2.0",
+    "pydantic": "2.14.4",
+    "PyYAML": "6.0.5",
+    "pytest": "9.2.0",
+    "ruff": "0.17.8"
+  },
+  "dataset": "IBM AML HI-Small",
+  "split": "validation",
+  "feature_version": "f4_v1",
+  "rule_version": "rules_v1",
+  "rule_config_run_sha256": "799a6574f89fdf47899b99c6e6d930c0c750d6303d803e248f1f6f252403b74d",
+  "full_validation_feature_source": "offline",
+  "graph_initial_state": "cold_start",
+  "graph_escalation_enabled": false,
+  "thresholds_tuned": false,
+  "test_split_used": false,
+  "validation_rows": 761646,
+  "validation_positives": 760,
+  "smoke_events_per_path": 2000,
+  "combined_alerts": 88698,
+  "combined_true_positives": 118,
+  "combined_false_positives": 88580,
+  "new_backend_tests": 45,
+  "backend_tests_passed": 189,
+  "input_checksums": {
+    "backend/configs/rules.yaml": "66473f360a71b0276e8094e493cd142fcd2d19ef597e85a1de9aad01bde19417",
+    "backend/configs/risk_policy.yaml": "dbe7d60ab602618d89a52abbc2bba8cfe2a07e4513a876c5b547e5e55d523e0b",
+    "backend/core/schemas.py": "77c16c39c2e0ae737e81843557448e94c9550b4bdc505e45425927c19c8db0e2",
+    "research/models/baseline/xgboost_f4_v1/feature_definition.json": "601d036cedd00aacb78c07da4b698a624c3758e2ccec67e12aaabfd58f676c90"
+  },
+  "data_checksums": {
+    "data/processed/hi_small/modeling/splits/validation.parquet": "10bcc9c6d5903ddf2f37cdc0852a4c7cfff5ad27a2cc18a7f45df7c88eb38157",
+    "data/processed/hi_small/modeling/splits/train_snapshot.pkl": "da27ad286d71e3ab7d9e73760e4a10966134762c2b33bb20e42b434778272a93"
+  },
+  "files": {
+    "REPORT.md": "afc0a6c71d25abeee2bc9168d06cfb61ce328222cbcb92119571e15bfeaa9a64",
+    "tables/a6_validation_metrics.csv": "1121e1ae138c4372c4ee9e17566ae8d4caa784734945bf01db5f3dfd9f9cee76",
+    "tables/a6_smoke_metrics.csv": "c083e99d6d5434463d1f639fb9c0329f49960faa16cdf2d312817eb3f6801e1f",
+    "tables/a6_smoke_parity.csv": "d427344549ee5774d6a2f5f34f95bec58bb2f5ce03c35911d29b9f1abf9338e9",
+    "runs/2027-01-01_a6_rules.md": "cb5c96420c38cb2b25fb1459d5c393dd1185261afe05f3d4ebbf48aab085747a"
+  },
+  "file_checksum_source": "staged_git_blobs"
+}
