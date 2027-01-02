@@ -1,0 +1,54 @@
+﻿version: rules_v1
+
+graph_escalation_enabled: false
+
+feature_rules:
+  F01_NEW_COUNTERPARTY_BURST:
+    enabled: true
+    typology: fan-out
+    subject: sender
+    conditions:
+      - feature: sender_tx_count_1h
+        operator: gte
+        threshold: 10
+      - feature: is_new_counterparty
+        operator: eq
+        threshold: 1
+
+  F02_HIGH_PASS_THROUGH:
+    enabled: true
+    typology: gather-scatter
+    subject: sender
+    conditions:
+      - feature: sender_pass_through_ratio_1h
+        operator: gte
+        threshold: 0.85
+      - feature: sender_tx_count_1h
+        operator: gte
+        threshold: 5
+
+graph_rules:
+  fan_in:
+    enabled: true
+    window_seconds: 3600
+    min_unique_accounts: 10
+
+  fan_out:
+    enabled: true
+    window_seconds: 3600
+    min_unique_accounts: 10
+
+  rapid_pass_through:
+    enabled: true
+    window_seconds: 600
+    min_ratio: 0.80
+    max_ratio: 1.20
+
+  dormant_reactivation:
+    enabled: true
+    min_idle_seconds: 86400
+
+  repeated_reciprocal:
+    enabled: true
+    window_seconds: 3600
+    min_reciprocal_pairs: 2
